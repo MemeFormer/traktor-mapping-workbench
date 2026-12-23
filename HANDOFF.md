@@ -1,1 +1,115 @@
-Placeholder: Paste the current project handoff here.
+# HANDOFF: Pioneer DDJ-T1 & Traktor Pro 3.5 Mapping
+
+## 1. Rig & Current File
+
+- **Hardware / Software:** Pioneer DDJ-T1, Traktor Pro 3.5.0 on macOS.
+- **Controller Manager Device:** `"mf's DDJ-T1 special cus..."` (built-in `Pioneer.DDJ-T1` type), `In-Port: DDJ-T1`, `Out-Port: DDJ-T1`, `Device Target: Focus`.
+- **FX Unit Setting:** Currently **`2 FX Units`** (`Preferences › Effects`).
+- **Secondary hardware (not mapped yet):** Novation Launchpad Mini (09/2018 sticker; exact model/LED spec unverified).
+
+### Modifiers (`M1–M8`)
+
+| Modifier | Assignment / Control | Function | Status |
+|---|---|---|---|
+| `M1` | `Shift` | `SHIFT` (`1` while held) | Stock, active |
+| `M2, M3, M4, M5` | `Deck.A/B/C/D.Cue Delete` | `MODE/DELETE` per deck (`1` while held) | Stock + LED blink Out, active |
+| `M6` | `Mixer.Browse Tree` (`1`) / `Mixer.Favorites/Rec` (`2`) | Browser tree / favorites | Stock, untouched |
+| **`M7`** | `FX1.Mode` (`Hold`, `M1=0`) | Left `FX1` `ADVANCED/CHAINED` hold modifier | **Built on `FX1`** |
+| **`M8`** | **Free** | Reserved for Right `FX2` active preset (`1/2/3`) or mode | **Free** |
+
+---
+
+## 2. Ist-Zustand: What is Built & Working vs. Unfinished
+
+### ✅ Built, tested, and working across all 4 decks (`A, B, C, D`)
+
+Note: Unit stays on **`HOT CUE`** mode permanently (`MOVE` mode still has stock Move panel functions if ever needed).
+
+1. **Plain 4-beat Loop Editing (`M1=0`, `M_del=0`):**
+   - Stock `Select/Set+Store Hotcue (M1=0)` rows deleted on all 4 decks.
+   - Added in order `Mode Selector` → `Size Selector` (`4`) → `Move`:
+     - Button 1 (`HotCue 1/5` `SIZE ◄`): `Loop In` / `4` / `Back` (loop start 4 earlier)
+     - Button 2 (`HotCue 2/6` `SIZE ►`): `Loop In` / `4` / `Forward` (loop start 4 later)
+     - Button 3 (`HotCue 3/7` `◄ BWD`): `Loop Out` / `4` / `Back` (loop end 4 earlier)
+     - Button 4 (`HotCue 4/8` `FWD ►`): `Loop Out` / `4` / `Forward` (loop end 4 later)
+2. **`MODE/DELETE` Beatjump (`M1=0`, `M2/3/4/5 = 1`):**
+   - Stock `Delete Hotcue (M1=0)` rows deleted on all 4 decks (`M1=1, M_del=1` stock rows remain unused).
+   - Single-row `Deck Common › Move › Beatjump` (`Button / Hold`, ignores Move panel):
+     - `1 = -16`, `2 = +16`, `3 = -4`, `4 = +4`.
+3. **`SHIFT` Mixer FX (`M1=1`):**
+   - Stock `Select/Set+Store Hotcue (M1=1)` rows deleted on all 4 decks.
+   - `SHIFT + 1–4` (`HotCue 1/5`–`4/8`, `M1=1`, `M_del=0`): `Mixer › Mixer FX Selector` (`Direct`: `1, 2, 3, 4`).
+   - `SHIFT + FILTER` (`Deck.X.Filter On`, `M1=1`, `Cond2` blank): `Mixer FX Selector` (`Direct`: `0` = plain Filter).
+   - Stock `Mixer FX On (In)` got `Cond1: M1=0` (plain `FILTER` still toggles ON/OFF; `Out` untouched). *(Tiny cosmetic note: `Deck.A.Filter On` had two identical `Mixer FX On Out` rows in an earlier table view—harmless.)*
+4. **LED Feedback across all 4 decks (`A, B, C, D`):**
+   - All 64 stock `Hotcue 1–8 Type (Out)` rows deleted (Grid marker no longer permanently lights Button 1).
+   - `Mixer FX Selector (Out)` on `Deck.X.HotCue 1–4` (`Cond1: M_del=0`, `Controller Range 1..1` to `4..4`, `MIDI Range 0..1` solid) **and** on `Deck.X.HotCue 5–8` (blank conds, `1..1` to `4..4`, `0..1` solid). Result: `Filter` (`0`) = all dark; Slots `1–4` = matching LED stays solid ON with or without `SHIFT`.
+   - `Modifier #2 / #3 / #4 / #5 (Out)` (`Assignment: Global`, no conds, `Controller Range 1..1`, `MIDI Range 0..127` hardware blink) on `Deck.X.HotCue 1–4`. Blinks all 4 buttons while `MODE/DELETE` is held and returns cleanly to dark or solid Mixer FX on release.
+5. **`SHIFT + ACTIVE` Flux Reverse (`A, B, C, D`):**
+   - Stock `Loop Active On (In)` got `Cond1: M1=0` (`Out` untouched).
+   - `Flux Reverse Playback On` (`Hold`, `M1=1`) + safety-release row (`Direct = 0`, `Invert` checked, `M1=0`). Allows releasing `SHIFT` mid-hold to steer with one finger, and snaps cleanly back to forward play the instant `ACTIVE` is released.
+
+### ⚠️ In-Progress / Unfinished (`FX1` dirty from prototyping; `FX2` still 100% stock)
+
+* **`FX1.Mode`:** Both stock `FX Unit Mode Selector` rows (`Group` and `Single`) now have `Cond2: M1=1` (so `SHIFT + FX1.Mode` still manually toggles `Group`/`Single`). Added `Modifier #7` (`In / Global / Hold / M1=0`).
+* **`FX1.Select 1`:**
+  * `M1=1` (`Comment: FX1: PS1 Group`): `FX Unit Mode Selector = Group`, `Effect 1 = Beatmasher 2`, `Effect 2 = Reverb`, `Effect 3 = Delay T3` — **works reliably**.
+  * `M1=0`: Currently holds `Dry/Wet Adjust` `Inc` (`M7=0`) and `Dec` (`M7=1`), `Auto Repeat` OFF.
+  * Stock `Effect 1 Selector` rows reset to `n/a` with `Comment: DELETED`.
+* **`FX1.Select 2` & `FX1.Select 3` (BUGGY — NEEDS CLEANUP FIRST):**
+  * `M1=1` (`FX1: PS2 Single` = `Gater`, `FX1: PS3 Single` = `Iceverb`): Currently still contain extra `Effect 2 Selector` & `Effect 3 Selector` rows copied from `PS1 Group`, and show a switching bug (`Gater ↔ Iceverb` fails on 1st press or only works right after `PS1 Group`). Also verify no stock `Effect 2/3 Selector` rows remain on `FX1.Select 2/3`.
+  * `M1=0`: Currently holds `Dry/Wet Adjust` `Inc`/`Dec` (`Auto Repeat` OFF on `Select 2`, **still ON on `Select 3`** if not unchecked after the last test — **uncheck `Auto Repeat` on `Select 3` immediately**, because `Auto Repeat` latches `Dry/Wet` to `100%`!).
+* **`FX2`:** Completely stock right now (`FX2.Select 1–3` have `Inc`/`Dec` stepping rows; user currently keeps Macro FX / `Strrretch (Fast)` in Group mode on `FX2`).
+
+---
+
+## 3. Verified Reference (Already Captured — Don't Re-Screenshot)
+
+* **`Mode Selector` (`Deck Common › Move`):** `BeatJump`, `Loop`, `Loop In`, `Loop Out`
+* **`Size Selector` (`Deck Common › Move`):** `UltraFine`, `Fine`, `/16`, `/8`, `/4`, `/2`, `1`, `2`, `4`, `8`, `16`, `32`, `Loop`
+* **`Move` (`Deck Common › Move`):** `Back`, `...`, `Forward`
+* **`Beatjump` (`Deck Common › Move`, locked `Button / Hold`):** `-Loop`, `-32`, `-16`, `-8`, `-4`, `-2`, `-1`, `-/2`, `-/4`, `-/8`, `-/16`, `-Fine`, `-UltraFine`, `---`, `+UltraFine`, `+Fine`, `+/16`, `+/8`, `+/4`, `+/2`, `+1`, `+2`, `+4`, `+8`, `+16`, `+32`, `+Loop`
+* **`Mixer FX Selector` (`Mixer`):** `0` (Filter), `1–4` (Slots 1–4), `5` (unused TP3 bug)
+* **`Effect 1 Selector` (`FX Unit`, verified Traktor 3.5 list):** `no Effect`, `Delay`, `Reverb`, `Flanger`, `Flanger Pulse`, `Flanger Flux`, `Gater`, `Beatmasher 2`, `Delay T3`, `Filter LFO`, `Filter Pulse`, `Filter`, `Filter:92 LFO`, `Filter:92 Pulse`, `Filter:92`, `Phaser`, `Phaser Pulse`, `Phaser Flux`, `Reverse Grain`, `Turntable FX`, `Iceverb`, `Reverb T3`, `Ringmodulator`, `Digital LoFi`, `Mulholland Drive`, `Transpose Stretch`, `BeatSlicer`, `Formant Filter`, `Peak Filter`, `Tape Delay`, `Ramp Delay`, `Auto Bouncer`, `Bouncer`, `[M] WormHole`, `[M] LaserSlicer`, `[M] GranuPhase`, `[M] Bass-o-Matic`, `[M] PolarWind`, `[M] EventHorizon`, `[M] Zzzurp`, `[M] FlightTest`, `[M] Strrretch (Slow)`, `[M] Strrretch (Fast)`, `[M] DarkMatter`.
+* **`Resolution` (`Inc`/`Dec`):** `Min`, `Fine`, `Default`, `Coarse`, `Switch`
+* **Stock `FX1/2.Select 1–3`:** `Select 1` has `Inc`/`Dec` (`M1=0`/`1`) for `Group` and `Single`; `Select 2` & `3` have `Inc`/`Dec` (`M1=0`/`1`) for `Group` only (nothing in `Single`).
+* **Stock `Keylock On` & `Seek Position`:** `Keylock On (In/Out)` on `Deck.X.Key Lock` has no `M1` condition (`SHIFT + KEY LOCK` free once `M1=0` is added to `In`). `Seek Position` on `Deck.X.Needle.Search` uses `Cond1: Deck Flavor = Track Deck`, leaving `Cond2` free for `M1=0`. `Deck.X.Needle.Function 1–5` hold Remix Deck rows on Deck A.
+
+---
+
+## 4. Soll-Zustand: Agreed Design Direction (Not Built Yet)
+
+### FX Performance Architecture (revised after outside-counsel review)
+The old idea of 3 buttons ramping `Dry/Wet` via `Auto Repeat` is **discarded** (both conceptually and because `Auto Repeat` latches on `Pioneer.DDJ-T1`).
+
+1. **Single FX rule:** Fix `Dry/Wet` and initialize parameters cleanly; move **one musically relevant parameter** (`Knob 1–3`) rather than `Dry/Wet`.
+2. **Macro FX rule:** If swept, start at `0.500` (12 o'clock neutral) and sweep one hemisphere only; never sweep `Dry/Wet` across neutral.
+3. **Stateful FX (`Gater`, `Turntable FX`, `Beatmasher 2`):** Use as **Instant FX** triggers (init + enable on press, clean shutoff on release), not generic sweeps.
+4. **Left vs. Right split (fits `M7` & `M8`):**
+   - **Left (`FX1`, `M7 = FX1.Mode`):**
+     - `SHIFT + Select 1/2/3` (`M1=1`): 3 top-level presets (`PS1 Group` = `Beatmasher 2 / Reverb / Delay T3`; `PS2` & `PS3` = Single FX).
+     - Plain `Select 1/2/3` (`M1=0`): **Parameter-Sweep bank** (candidates: `Iceverb`, `Filter:92`, `Tape Delay` / `Delay T3` — *since `Auto Repeat` latches, decide whether these use manual step `Inc`/`Dec` with `M7=0/1`, `Direct` jumps, or `FX1` knobs + instant `Select 1/2/3` presets*).
+   - **Right (`FX2` or `FX3/4`, `M8`):**
+     - `SHIFT + Select 1/2/3` (`M1=1`): 3 presets (incl. Macro `Strrretch (Fast)` bank) + track active preset in `M8 = 1/2/3` (or dedicated Instant FX).
+     - Plain `Select 1/2/3` (`M1=0`): **Instant-FX bank** (candidates: `Gater`, `Turntable FX`, `TBD` — momentary hold: load/init/enable on press, shut off cleanly on release).
+     - *Open routing decision:* Keep Instant FX on `FX2` (`2 FX Units`, full UI labels, temporarily switches `FX2` away from Macro bank) or move Instant FX to `FX3/4` (`4 FX Units`, mini UI, needs explicit `Focus`/deck routing).
+
+### Parked Later Ideas
+- **Beat / Playing indicator on Launchpad Mini:** Never blink DDJ-T1 `DECK` buttons (hardware-locked anyway, and would break muscle memory for active vs cued deck). Use Launchpad Mini later (`Beat Phase`, `Deck Is Loaded`, `Meters` all verified in `Add Out…`).
+- **"This is the 1" (`Set Grid Marker`):** Candidate for `SHIFT + KEY LOCK` (since `AUTO LOOP` press switch can be flaky).
+- **Needle Strip Ribbon (`SHIFT + Needle.Search` or `Function 1–5`):** Untested; check whether `FUNCTION` hardware safety lock interacts with `SHIFT + Strip` and confirm `0` on release.
+- **Freeze / DJM Echo-Out:** 1-button `Delay T3` Freeze dropped (doesn't match DJM sound); use `Post-Fader` `Delay` or Mixer FX `Dual Delay` + channel fader when needed.
+
+---
+
+## 5. Next Safe Steps
+
+1. **First — Stop `Auto Repeat` & fix `FX1.Select 2 / 3` switching bug:**
+   - Ensure `[ ] Auto Repeat` is **unchecked** on all 6 `FX1.Select 1–3` `Dry/Wet Adjust` rows (especially `Select 3`) and restart Traktor if `Dry/Wet` is latched.
+   - Screenshot `FX1.Select 2` and `FX1.Select 3` sorted by `Mapped to` to confirm no stock `Effect 2/3 Selector` rows remain.
+   - Delete extra `Effect 2/3 Selector` rows from `FX1: PS2 Single` and `FX1: PS3 Single`; test `PS1 ↔ PS2 ↔ PS3`. If `Single ↔ Single` (`PS2 ↔ PS3`) still needs 2 presses, test adding `Cond2: FX Panel Mode.FX Unit 1 = Group` on the `FX Unit Mode Selector = Single` rows (or recreate `Effect 1 Selector` after `Mode Selector`).
+2. **Decide 3 things before writing new FX performance rows:**
+   - **Left `FX1` (`Select 1–3` without `Auto Repeat`):** Manual `Inc`/`Dec` step taps (`M7=0/1`), `Direct` preset jumps, or rethink `Select 1–3` now that `Auto Repeat` is out?
+   - **Right Instant FX host:** `FX2` (`2 FX Units`) or `FX3/4` (`4 FX Units`)?
+   - **First prototype button & UI check:** Pick **one** effect (`Iceverb`, `Filter:92`, `Gater`, or `Turntable FX`), open it in Traktor's `Single` panel, note exact left-to-right Knob 1–3 & Button 1–3 names, and verify how `Effect 1 Selector` / `FX Store Preset` initializes knobs on a cold start.
+3. **Export (`Edit… › Export`)** after cleaning `FX1` before moving on to `FX2`.
