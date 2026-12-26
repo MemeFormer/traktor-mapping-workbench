@@ -137,6 +137,22 @@ robust fix is to never cross modes.
 Result: no preset press can trigger a mode change, so preset switching should be atomic
 (one press), and Single/Group features stay permanently available on their own side.
 
+### FINDING (2026-12-26): effect indices differ per FX unit mode
+
+Reading our own probe rows back in Traktor's Controller Manager showed value `13` displays as
+**`Filter:92 Pulse`**, while the cmdr-derived table (`scripts/traktor_effects.json`) claims
+`13 = Delay`. Value `0 = no Effect` matches in both.
+
+Conclusion: **the effect list is mode-specific**, and the Value dropdown shows the list for the
+target unit's *current* mode. cmdr's enum matches the **Group** list (which is why the right-hand
+presets look right). The left presets were given Group values while their unit sits in Single, so
+Traktor coerced them to the same entry — the reason every left preset showed `Tape Delay` and
+repeated presses did nothing.
+
+**To finish the left side:** transcribe the Single-mode list from the Value dropdown of a
+`Direct` row targeting FX Unit 1 while it is in Single, then set the three presets from that
+list instead of cmdr's.
+
 ### Left-side presets (V14): mode row is mandatory
 
 **Bug found 2026-12-25 (user-identified):** in V12/V13 the left presets only set an effect

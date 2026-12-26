@@ -153,3 +153,33 @@ Also worth noting: the preset effect indices in use (PS1 = 7/2/8, PS2 = 6, PS3 =
 Filter LFO / Flanger Pulse / Filter Pulse (Group slots), Phaser Flux, and an index outside
 cmdr's enum (gap 20–23). The "Gater"/"Iceverb" labels in older HANDOFF notes are therefore
 unverified; Gater = 17, Iceverb = 18.
+
+## Addendum 2 (2026-12-26): the effect index space is MODE-SPECIFIC
+
+Ground truth from Traktor's own Controller Manager, reading our probe rows back
+(`reference/Screenshot 2026-12-26 at 22.31.26.pdf`):
+
+| `SetValueTo` we wrote | Traktor displays | cmdr `Effect` enum says |
+|---|---|---|
+| 0 | `no Effect` | No Effect (0) — matches |
+| 13 | **`Filter:92 Pulse`** | Delay (13) — **MISMATCH** |
+
+So `scripts/traktor_effects.json` (extracted from cmdr `Enums/Effect.cs`) is **not** a
+universal index table. The evidence fits one model:
+
+* Traktor keeps a **different effect list per FX-unit mode** (Group vs Single).
+* The Value dropdown is populated according to the **current mode of the target unit**,
+  which is why FX Unit 1 (in Single) offered a list where 13 = `Filter:92 Pulse`.
+* cmdr's enum matches the **Group** list, which is consistent with the right-hand unit's
+  preset slots appearing correct (they are Group rows).
+* The left-hand presets used Group indices (29/16/17/13-family) while their unit was in
+  **Single**, so the values were out of range for that list and Traktor coerced them —
+  which is exactly why every left preset produced the *same* effect (Tape Delay) and repeated
+  presses changed nothing.
+
+**Consequence for the writer:** effect values must be picked from the list of the mode the
+target unit is in, and `traktor_effects.json` must carry a `mode` dimension (Group verified
+against cmdr; Single still to be transcribed from Traktor's dropdown).
+
+**Open item:** transcribe the Single-mode list from the Value dropdown of a `Direct` row whose
+target unit is in Single mode; then map the three left presets onto real Single indices.
