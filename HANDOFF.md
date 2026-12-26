@@ -56,9 +56,10 @@ Note: Unit stays on **`HOT CUE`** mode permanently (`MOVE` mode still has stock 
   * `M1=1` (`Comment: FX1: PS1 Group`): `FX Unit Mode Selector = Group`, `Effect 1 = Beatmasher 2`, `Effect 2 = Reverb`, `Effect 3 = Delay T3` — **works reliably**.
   * `M1=0`: Currently holds `Dry/Wet Adjust` `Inc` (`M7=0`) and `Dec` (`M7=1`), `Auto Repeat` OFF.
   * Stock `Effect 1 Selector` rows reset to `n/a` with `Comment: DELETED`.
-* **`FX1.Select 2` & `FX1.Select 3` (FIXED programmatically 2026-12-25, pending rig test):**
-  * `M1=1` (`FX1: PS2 Single` = `Gater`, `FX1: PS3 Single` = `Iceverb`): Extra `Effect 2 Selector` & `Effect 3 Selector` rows removed by script (`scripts/tsi_write.py`, bindings 907/909/915/917). Each now has only `FX Unit Mode Selector` + `Effect 1 Selector`. File: `mappings/current/ddj_t1_..._V08_FX1fix_EXPERIMENTAL.tsi` (396 rows, was 400). **Test on rig: PS1 ↔ PS2 ↔ PS3 switching.**
-  * `M1=0`: `Dry/Wet Adjust` `Inc`/`Dec` with `Auto Repeat` verified OFF on all rows (was already OFF — HANDOFF warning resolved).
+* **`FX1.Select 2` & `FX1.Select 3` (V08 fix tested 2026-12-25):**
+  * `M1=1` (`FX1: PS2 Single` = `Gater`, `FX1: PS3 Single` = `Iceverb`): Extra `Effect 2 Selector` & `Effect 3 Selector` rows removed (bindings 907/909/915/917). **Result: PS1 detour still needed for PS2↔PS3, but switching feels snappier.** Partial improvement, not full fix.
+  * `M1=0` Dry/Wet sweeps: Bank 1 (Select 1) all work both directions. Banks 2/3: only slowest step works; others no reaction. **User decision: sweeps are based on a misunderstanding — remove them and rebuild parameter control properly later.**
+  * `Auto Repeat` verified OFF on all rows.
 * **`FX2`:** Completely stock right now (`FX2.Select 1–3` have `Inc`/`Dec` stepping rows; user currently keeps Macro FX / `Strrretch (Fast)` in Group mode on `FX2`).
 
 ---
@@ -104,11 +105,10 @@ The old idea of 3 buttons ramping `Dry/Wet` via `Auto Repeat` is **discarded** (
 
 ## 5. Next Safe Steps
 
-1. **Test V08 FX1 fix on rig (file: `mappings/current/ddj_t1_..._V08_FX1fix_EXPERIMENTAL.tsi`):**
-   - Delete old `Pioneer.DDJ-T1` device, import V08 via `Add… › Import TSI › Import Other…`, set ports to `DDJ-T1`.
-   - Test `SHIFT + Select 1 → 2 → 3 → 2`: Gater↔Iceverb should switch on first press now.
-   - If it works: `Edit… › Export`, promote to current. If `Single ↔ Single` still needs 2 presses, try adding `Cond2: FX Panel Mode.FX Unit 1 = Group` on the Mode Selector rows.
-2. **Decide 3 things before writing new FX performance rows:**
+1. **V09 is current working mapping** (`mappings/current/ddj_t1_..._V09_deckAfx_EXPERIMENTAL.tsi`, 395 rows). Pipeline proven: script fix → import → test → works.
+2. **Remove Dry/Wet sweeps (V10):** Delete 6 `Dry/Wet Adjust` Inc/Dec rows on `FX1.Select 1/2/3` (M1=0). Plain Select 1/2/3 become unassigned. Simplifies before rebuilding parameter control.
+3. **Fix PS2↔PS3 switching:** PS1 detour still needed. Try `Cond2: FX Panel Mode.FX Unit 1 = Group` on Mode Selector rows, or reorder (Effect 1 Selector after Mode Selector). Requires writer extension (field modification).
+4. **Decide 3 things before writing new FX performance rows:**
    - **Left `FX1` (`Select 1–3` without `Auto Repeat`):** Manual `Inc`/`Dec` step taps (`M7=0/1`), `Direct` preset jumps, or rethink `Select 1–3` now that `Auto Repeat` is out?
    - **Right Instant FX host:** `FX2` (`2 FX Units`) or `FX3/4` (`4 FX Units`)?
    - **First prototype button & UI check:** Pick **one** effect (`Iceverb`, `Filter:92`, `Gater`, or `Turntable FX`), open it in Traktor's `Single` panel, note exact left-to-right Knob 1–3 & Button 1–3 names, and verify how `Effect 1 Selector` / `FX Store Preset` initializes knobs on a cold start.
