@@ -65,8 +65,10 @@ to be false. Every entry must carry an evidence tag so we know how much to trust
 | R-004 | LED feedback is owned by the native layer and breaks silently | S2 | ✅ |
 | R-005 | FX unit mode cannot be changed reliably from the controller | S2 | ❌ |
 | R-006 | No way to validate or diff a mapping outside Traktor's UI | S2 | ✅ |
+| R-007 | Hidden native behaviour we cannot enumerate from the file | S3 | ❓ |
 
-Counters: **S3 = 2 · S2 = 4 · S1 = 0** — rebuild-positive: 5 · rebuild-neutral: 1
+Counters: **S3 = 3 · S2 = 4 · S1 = 0** — rebuild-positive: 5 · needs evidence: 1 ·
+rebuild-neutral: 1
 
 ---
 
@@ -176,6 +178,64 @@ Counters: **S3 = 2 · S2 = 4 · S1 = 0** — rebuild-positive: 5 · rebuild-neut
 * **Evidence:** `[tsi]` our three scripts exist only because of this gap.
 * **Cost in practice:** we own and maintain custom tooling; every structural question ("does
   this row do what we think?") costs a rig test instead of a tool query.
+
+---
+
+### R-007 — Hidden native behaviour we cannot enumerate from the file
+
+* **Severity:** S3 · **Rebuild verdict:** ❓ · **Status:** open — suspected since 2026-12-25
+* **What we wanted:** confidence that the TSI is the complete description of what the
+  controller does, so a rebuild is a bounded amount of work.
+* **What we got instead:** at least one case where a function demonstrably works while its
+  definition cannot be found in the mapping the user was looking at. The user's own words:
+  *"why is this even working? I definitely know the function needed IS NOT THERE"* — the thing
+  works, but by the file, it shouldn't.
+* **Why the native layer blocks it:** on a proprietary device, Traktor also runs **device
+  handling that is not expressed as mapping rows** — the HID layer (jog behaviour, LED state
+  machine), plus the built-in device definition that keeps acting on controls even after rows
+  are edited or removed. None of that is visible in the assignment table, and none of it
+  transfers to a Generic MIDI device.
+* **Evidence:** `[tsi]` coverage audit (`scripts/tsi_coverage.py`,
+  `reference/AUDIT_native_coverage_2026-12-25.md`): **137/137** controls have In rows, but only
+  **44/137** have Out/LED rows. The mapping therefore describes no LED behaviour at all for
+  **93 controls** — including every `HotCue` button — yet those LEDs light up on the hardware.
+  Something outside the file is driving them. `[rig]` user report of a function working with no
+  traceable definition (specific control to be identified).
+* **Cost in practice:** this is the one risk that makes a *full* rebuild unbounded. Every
+  visible row can be migrated one-by-one; the invisible layer cannot be enumerated by reading
+  files, only by probing hardware.
+* **Why ❓ and not ✅:** a rebuild does not "fix" the hidden layer, it exposes it — and if we
+  delete the native device we lose it. The open question is only *how much* of it there is.
+
+#### How to actually measure it (three probes, cheapest first)
+
+1. **LED probe — no hardware test needed to predict, one glance to confirm.** Any control in the
+   93 with no Out row whose LED nonetheless lights is native-driven. `HotCue 1/5` is the
+   obvious one. This already proves the native layer exists; the audit file lists all 93.
+2. **Function probe — one import, five seconds.** Take one control we can identify, delete
+   **all** of its rows (In and Out), and press it. If the function still fires, Traktor's
+   built-in device definition is doing it, not the TSI. This converts "it works but shouldn't"
+   from a feeling into a measured fact, and can be repeated per control to map the hidden layer
+   control by control. Probe file to be generated on request (single-purpose, new filename,
+   discarded after the test).
+3. **Hardware probe — the ground truth, independent of Traktor.** Log every MIDI message the
+   unit sends while exercising all controls (macOS MIDI Monitor, or a two-row test device that
+   displays incoming values). Anything that emits MIDI can be rebuilt; anything that emits
+   nothing can only be native. This produces the complete address map that a MIDI rebuild would
+   need, and it is the only probe that also tells us what the *second hardware layer* sends.
+
+#### Strategic consequence (this is the important bit)
+
+The fear is justified, but it argues against a **full** rebuild, not against **any** rebuild:
+
+* A rebuild does not have to delete the native device. Both devices see the same hardware, so
+  the native device can stay exactly as it is, permanently, purely as the carrier for whatever
+  the hidden layer does.
+* Migration then becomes additive: move only the controls where the native layer is provably in
+  the way (R-001 jog, R-003 borrowed controls, R-004 LED indicators) onto a Generic MIDI device,
+  and leave everything else native. We never have to reproduce behaviour we cannot see.
+* Consequence: the ledger's S3 entries are **not** automatic "go full rebuild" votes. What they
+  actually justify is "start the MIDI device alongside, control by control".
 
 ---
 

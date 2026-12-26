@@ -156,9 +156,17 @@ cmdr `Enums/Effect.cs`). Note the old HANDOFF labels were wrong: Gater = 17, Ice
 S2 forced compromise / S3 blocked), an evidence tag (`[tsi]` `[rig]` `[manual]` `[forum]`
 `[hypo]`) and a rebuild verdict (✅ would fix / ❓ unclear / ❌ would not fix).
 
-Seeded with 6 entries (2× S3, 4× S2). Notably R-005 (FX mode switching) is marked ❌ — it is a
+Seeded with 7 entries (3× S3, 4× S2). Notably R-005 (FX mode switching) is marked ❌ — it is a
 Traktor-internal behaviour, so it must not be used as a rebuild argument. Append new cases as
 they appear; do not delete old ones, strike them through if disproven.
+
+**R-007 is the load-bearing entry:** a coverage audit (`scripts/tsi_coverage.py` →
+`reference/AUDIT_native_coverage_2026-12-25.md`) shows 137/137 controls have In rows but only
+44/137 have Out/LED rows — so the mapping describes no LED behaviour for 93 controls (all
+HotCue buttons among them) while those LEDs visibly work. Proof that Traktor's native device
+handling acts outside the TSI. Consequence recorded in the ledger: the native device should
+**stay** and MIDI migration should be additive (move only the controls where the native layer
+is provably in the way), never a big-bang replacement of behaviour we cannot see.
 
 ## 5. Next Safe Steps
 
