@@ -137,6 +137,84 @@ def remove_bindings_from_diom(diom_payload, remove_ids):
             new_frames.append((fid, payload))
     return join_frames(new_frames)
 
+# ---- CMAD field modification ------------------------------------------------
+
+def modify_cmad_conditions(cmad_payload, cond2_id=None, cond2_target=None, cond2_value=None):
+    """Modify Cond2 fields in a CMAD payload. Returns new payload.
+    CMAD layout: 12x uint32/float (48 bytes) + comment (wide string) +
+    Cond1Id/Target/Value (12) + Cond2Id/Target/Value (12) + ..."""
+    buf = bytearray(cmad_payload)
+    # skip 48-byte header, then comment wide string
+    _, off = read_wide_string(bytes(buf), 48)
+    # Cond1: off..off+12, Cond2: off+12..off+24
+    cond2_off = off + 12
+    if cond2_id is not None:
+        struct.pack_into('>I', buf, cond2_off, cond2_id)
+    if cond2_target is not None:
+        struct.pack_into('>I', buf, cond2_off + 4, cond2_target)
+    if cond2_value is not None:
+        struct.pack_into('>I', buf, cond2_off + 8, cond2_value)
+    return bytes(buf)
+
+def modify_cmai_conditions(cmai_payload, **kwargs):
+    """Modify conditions in a CMAI payload's CMAD frame. Returns new payload."""
+    # CMAI: [BindingId(4)][MappingType(4)][TraktorControlId(4)][CMAD frame]
+    prefix = cmai_payload[:12]
+    fid, cmad_payload, _ = read_frame(cmai_payload, 12)
+    assert fid == 'CMAD', fid
+    new_cmad = modify_cmad_conditions(cmad_payload, **kwargs)
+    return prefix + write_frame('CMAD', new_cmad)
+
+def set_conditions_from_ddcb(ddcb_payload, modifications):
+    """Apply condition modifications. modifications = {binding_id: kwargs}.
+    Returns new DDCB payload."""
+    new_frames = []
+    for fid, payload in split_frames(ddcb_payload):
+        if fid == 'CMAS':
+            count, cmais = read_counted(payload)
+            new_cmais = []
+            for cfid, cpayload in cmais:
+                assert cfid == 'CMAI'
+                bid = cmai_binding_id(cpayload)
+                if bid in modifications:
+                    cpayload = modify_cmai_conditions(cpayload, **modifications[bid])
+                new_cmais.append((cfid, cpayload))
+            new_frames.append((fid, write_counted(new_cmais)))
+        else:
+            new_frames.append((fid, payload))
+    return join_frames(new_frames)
+
+def set_conditions_from_ddat(ddat_payload, modifications):
+    new_frames = []
+    for fid, payload in split_frames(ddat_payload):
+        if fid == 'DDCB':
+            new_frames.append((fid, set_conditions_from_ddcb(payload, modifications)))
+        else:
+            new_frames.append((fid, payload))
+    return join_frames(new_frames)
+
+def set_conditions_from_devi(devi_payload, modifications):
+    name, off = read_wide_string(devi_payload, 0)
+    prefix = devi_payload[:off]
+    fid, ddat, _ = read_frame(devi_payload, off)
+    assert fid == 'DDAT'
+    new_ddat = set_conditions_from_ddat(ddat, modifications)
+    return prefix + write_frame('DDAT', new_ddat)
+
+def set_conditions_from_diom(diom_payload, modifications):
+    new_frames = []
+    for fid, payload in split_frames(diom_payload):
+        if fid == 'DEVS':
+            count, devis = read_counted(payload)
+            new_devis = []
+            for dfid, dpayload in devis:
+                assert dfid == 'DEVI'
+                new_devis.append((dfid, set_conditions_from_devi(dpayload, modifications)))
+            new_frames.append((fid, write_counted(new_devis)))
+        else:
+            new_frames.append((fid, payload))
+    return join_frames(new_frames)
+
 # ---- top-level read/write ---------------------------------------------------
 
 def load_tsi(path):
@@ -163,20 +241,39 @@ def write_tsi(root, entries, out_path):
 def remove_bindings(in_path, out_path, remove_ids):
     """Remove mappings with the given binding IDs. Returns count removed."""
     root, entries = load_tsi(in_path)
-    total_removed = 0
     new_entries = []
     for entry, diom_payload in entries:
-        # count removals by comparing CMAI counts before/after
         new_diom = remove_bindings_from_diom(diom_payload, remove_ids)
         new_entries.append((entry, new_diom))
     write_tsi(root, new_entries, out_path)
-    # verify by re-parsing
     sys.path.insert(0, str(Path(__file__).parent))
     from tsi_inspect import parse_tsi
     before = parse_tsi(in_path)
     after = parse_tsi(out_path)
-    total_removed = sum(len(d['Mappings']) for d in before) - sum(len(d['Mappings']) for d in after)
-    return total_removed
+    return sum(len(d['Mappings']) for d in before) - sum(len(d['Mappings']) for d in after)
+
+def set_conditions(in_path, out_path, modifications):
+    """Set Cond2 fields on mappings. modifications = {binding_id: {cond2_id, cond2_target, cond2_value}}."""
+    root, entries = load_tsi(in_path)
+    new_entries = []
+    for entry, diom_payload in entries:
+        new_diom = set_conditions_from_diom(diom_payload, modifications)
+        new_entries.append((entry, new_diom))
+    write_tsi(root, new_entries, out_path)
+    return len(modifications)
+
+def edit_tsi(in_path, out_path, remove_ids=None, modifications=None):
+    """Apply both removals and condition modifications in one pass."""
+    root, entries = load_tsi(in_path)
+    new_entries = []
+    for entry, diom_payload in entries:
+        new_diom = diom_payload
+        if remove_ids:
+            new_diom = remove_bindings_from_diom(new_diom, remove_ids)
+        if modifications:
+            new_diom = set_conditions_from_diom(new_diom, modifications)
+        new_entries.append((entry, new_diom))
+    write_tsi(root, new_entries, out_path)
 
 # ---- CLI ---------------------------------------------------------------------
 
@@ -185,14 +282,20 @@ def main():
     in_path = args[0]
     out_path = args[1]
     remove_ids = set()
+    modifications = {}
     for i, a in enumerate(args):
         if a == '--remove-bindings':
             remove_ids = {int(x) for x in args[i + 1].split(',') if x.strip()}
-    if not remove_ids:
-        print('nothing to do: pass --remove-bindings ID,ID,...', file=sys.stderr)
+        if a == '--set-cond2':
+            # format: bindId:condId:target:value (repeatable)
+            bid, cid, tgt, val = args[i + 1].split(':')
+            modifications[int(bid)] = {
+                'cond2_id': int(cid), 'cond2_target': int(tgt), 'cond2_value': int(val)}
+    if not remove_ids and not modifications:
+        print('nothing to do: pass --remove-bindings and/or --set-cond2', file=sys.stderr)
         sys.exit(1)
-    removed = remove_bindings(in_path, out_path, remove_ids)
-    print(f'removed {removed} mapping rows -> {out_path}')
+    edit_tsi(in_path, out_path, remove_ids or None, modifications or None)
+    print(f'wrote {out_path}')
 
 if __name__ == '__main__':
     main()
