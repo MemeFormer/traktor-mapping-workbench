@@ -141,11 +141,12 @@ def remove_bindings_from_diom(diom_payload, remove_ids):
 
 def modify_cmad_conditions(cmad_payload, cond2_id=None, cond2_target=None,
                            cond2_value=None, set_value_raw=None, cond1_value=None,
-                           comment=None, target=None):
+                           comment=None, target=None, cond1_id=None):
     if comment is not None or target is not None:
         return rebuild_cmad(cmad_payload, comment=comment, target=target,
-                            set_value_raw=set_value_raw, cond1_value=cond1_value,
-                            cond2_id=cond2_id, cond2_value=cond2_value)
+                            set_value_raw=set_value_raw, cond1_id=cond1_id,
+                            cond1_value=cond1_value, cond2_id=cond2_id,
+                            cond2_value=cond2_value)
     """Modify CMAD fields in a CMAD payload. Returns new payload.
     CMAD layout: 12x uint32/float (48 bytes) + comment (wide string) +
     Cond1Id/Target/Value (12) + Cond2Id/Target/Value (12) + ...
@@ -232,7 +233,7 @@ def set_conditions_from_diom(diom_payload, modifications):
 # ---- row cloning -------------------------------------------------------------
 
 def rebuild_cmad(cmad_payload, target=None, set_value_raw=None, comment=None,
-                 cond1_value=None, cond2_id=None, cond2_value=None):
+                 cond1_id=None, cond1_value=None, cond2_id=None, cond2_value=None):
     """Return a CMAD payload with individual fields replaced.
 
     The comment is a wide string that sits between the 48-byte header and the
@@ -248,8 +249,11 @@ def rebuild_cmad(cmad_payload, target=None, set_value_raw=None, comment=None,
     old_comment, off = read_wide_string(body, 0)
     trailing = bytearray(body[off:])
     text = old_comment if comment is None else comment
-    # condition block starts at 48 + len(comment wide string)
-    cond_off = 8 + len(text) * 2
+    # `trailing` begins right after the comment's length prefix + UTF-16 text,
+    # so the condition block starts at its offset 0
+    cond_off = 0
+    if cond1_id is not None:
+        struct.pack_into('>I', trailing, cond_off, cond1_id)
     if cond1_value is not None:
         struct.pack_into('>I', trailing, cond_off + 8, cond1_value)
     if cond2_id is not None:
@@ -291,23 +295,33 @@ def apply_edits_to_ddcb(ddcb_payload, remove_ids=frozenset(), modifications=None
         if fid == 'CMAS':
             _, cmais = read_counted(payload)
             kept = []
-            for cfid, cpayload in cmais:
-                bid = cmai_binding_id(cpayload)
-                if bid in remove_ids:
-                    continue
-                if bid in modifications:
-                    cpayload = modify_cmai_conditions(cpayload, **modifications[bid])
-                kept.append((cfid, cpayload))
-            for spec in clones:
+
+            def emit_clone(spec):
                 src = templates.get(spec['src'])
                 if src is None:
                     raise SystemExit(f"clone template binding {spec['src']} not found")
                 control_id = spec.get('control_id')
                 fields = {k: v for k, v in spec.items()
                           if k in ('target', 'set_value_raw', 'comment',
-                                   'cond1_value', 'cond2_id', 'cond2_value')}
+                                   'cond1_id', 'cond1_value', 'cond2_id',
+                                   'cond2_value')}
                 kept.append(('CMAI', clone_cmai(src, spec['new_binding_id'],
                                                 control_id, **fields)))
+
+            for cfid, cpayload in cmais:
+                bid = cmai_binding_id(cpayload)
+                if bid in remove_ids:
+                    continue
+                # clones scheduled to sit immediately before this row
+                for spec in clones:
+                    if spec.get('insert_before') == bid:
+                        emit_clone(spec)
+                if bid in modifications:
+                    cpayload = modify_cmai_conditions(cpayload, **modifications[bid])
+                kept.append((cfid, cpayload))
+            for spec in clones:
+                if 'insert_before' not in spec:
+                    emit_clone(spec)
             new_frames.append((fid, write_counted(kept)))
         elif fid == 'DCBM':
             _, dcbms = read_counted(payload)
@@ -447,8 +461,9 @@ def main():
             # format: srcBind|newBind|cmdId|target|value|ControlName|comment
             #   cmdId / target / value may be empty to inherit from the template
             parts = args[i + 1].split('|')
-            parts += [''] * (7 - len(parts))
-            src, new_b, cmd_id, tgt, val, ctrl, cmt = parts[:7]
+            parts += [''] * (8 - len(parts))
+            src, new_b, cmd_id, tgt, val, ctrl, cmt, before = parts[:8]
+            extra = parts[8].split(',') if len(parts) > 8 and parts[8].strip() else []
             spec = {
                 'src': int(src),
                 'new_binding_id': int(new_b),
@@ -462,6 +477,13 @@ def main():
                 spec['set_value_raw'] = int(val)
             if cmt.strip():
                 spec['comment'] = cmt
+            if before.strip():
+                spec['insert_before'] = int(before)
+            # optional 9th field: cond1id,cond1val,cond2id,cond2val (- means keep)
+            names = ('cond1_id', 'cond1_value', 'cond2_id', 'cond2_value')
+            for name, v in zip(names, extra):
+                if v.strip() and v.strip() != '-':
+                    spec[name] = int(v)
             clones.append(spec)
         if a == '--set-comment':
             # format: bindId:comment text

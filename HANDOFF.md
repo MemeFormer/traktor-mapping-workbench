@@ -137,13 +137,32 @@ robust fix is to never cross modes.
 Result: no preset press can trigger a mode change, so preset switching should be atomic
 (one press), and Single/Group features stay permanently available on their own side.
 
-### Current left-side preset values (V12)
+### Left-side presets (V14): mode row is mandatory
 
-| Preset | Binding | Effect index | Name |
-|---|---|---|---|
-| `SHIFT+Select 1` | 892 | 17 | Gater (placeholder — chosen arbitrarily) |
-| `SHIFT+Select 2` | 905 | 6 | Phaser Flux |
-| `SHIFT+Select 3` | 913 | 20 | index not in cmdr table (gap 20–23) — check Traktor UI |
+**Bug found 2026-12-25 (user-identified):** in V12/V13 the left presets only set an effect
+index and never set the unit mode, so the left unit stayed in Group and every "Single" preset
+just rewrote a Group slot. The only row able to put FX1 into Single was bind 445
+(`SHIFT + FX1 MODE`), which nobody presses during normal use.
+
+**Fix:** each left preset now carries the mode row itself, inserted **before** the effect row:
+
+| Preset | Mode row | Effect row |
+|---|---|---|
+| `SHIFT+Select 1` | bind 923 → `FX Unit Mode Selector`, Direct, `SetValueTo` bit 1 = **Single** | bind 892 → Delay T3 (29) |
+| `SHIFT+Select 2` | bind 924 → same | bind 905 → Turntable FX (16) |
+| `SHIFT+Select 3` | bind 925 → same | bind 913 → Gater (17) |
+
+Enum encoding (verified in-file, not guessed): `SetValueTo` is a **float-encoded integer**, so
+Group is the bit pattern `0` and Single is the bit pattern `1` (i.e. `1.4e-45`). Stock rows
+445/446 use exactly this pair.
+
+Two variants shipped:
+
+* **V14** (`..._V14_leftSingleMode_EXPERIMENTAL.tsi`) — mode row gated with
+  `Cond1: FX Unit 1 Mode = Group` + `Cond2: Shift = 1`, so it only fires on the transition and
+  never redundantly. Preferred.
+* **V14b** (`..._V14b_leftSingleMode_nogate_EXPERIMENTAL.tsi`) — same rows **ungated**, so every
+  press re-asserts Single. Fallback if the gate does not evaluate as expected.
 
 Effect index table now in `scripts/traktor_effects.json` (44 named effects, extracted from
 cmdr `Enums/Effect.cs`). Note the old HANDOFF labels were wrong: Gater = 17, Iceverb = 18.
