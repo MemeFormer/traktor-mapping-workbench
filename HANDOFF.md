@@ -170,7 +170,7 @@ is provably in the way), never a big-bang replacement of behaviour we cannot see
 
 ## 5. Next Safe Steps
 
-1. **V12 is the current test candidate** (`mappings/current/ddj_t1_..._V12_leftSingle_rightGroup_EXPERIMENTAL.tsi`, 382 rows). V11 is the fallback if V12 misbehaves.
+1. **V13 is the current test candidate** (`mappings/current/ddj_t1_..._V13_banks_EXPERIMENTAL.tsi`, 391 rows). V11/V12 are fallbacks.
 2. **Remove Dry/Wet sweeps (V10):** Delete 6 `Dry/Wet Adjust` Inc/Dec rows on `FX1.Select 1/2/3` (M1=0). Plain Select 1/2/3 become unassigned. Simplifies before rebuilding parameter control.
 3. **Fix PS2↔PS3 switching:** PS1 detour still needed. Try `Cond2: FX Panel Mode.FX Unit 1 = Group` on Mode Selector rows, or reorder (Effect 1 Selector after Mode Selector). Requires writer extension (field modification).
 4. **Decide 3 things before writing new FX performance rows:**
