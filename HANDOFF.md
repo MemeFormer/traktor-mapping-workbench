@@ -137,6 +137,44 @@ robust fix is to never cross modes.
 Result: no preset press can trigger a mode change, so preset switching should be atomic
 (one press), and Single/Group features stay permanently available on their own side.
 
+### FINDING (2026-12-26, from V18 ordering probe): rows run top-down, one mode command per press
+
+V18 results on the rig (probe rows on the three left Select buttons):
+
+| Probe | Rows (file order) | Result |
+|---|---|---|
+| P1 | mode Single, mode Group | unit ends in **Group** → execution is **top-down**, last mode command wins |
+| P2 | mode Single, effect 19, mode Group | effect landed in **Group slot 1** and stuck; unit ended in Group |
+| P3 | mode Group, effect 6, mode Single | **two** presses needed → two mode commands in one batch is unreliable |
+
+Conclusions:
+
+1. Rows execute **top-down**.
+2. Setting a Group slot works while the unit is in Group.
+3. The `mode Single` command is what **promotes Group slot 1 into the single effect**, which is why
+   the effect "worked once" when a mode command was present and did nothing on repeat presses.
+4. The earlier conditional gate (`mode = Group`) was the bug: once the unit was Single the mode
+   command was suppressed, and with it the promotion.
+5. Two mode commands in a single press are racy — so a preset should send **one** mode command.
+
+**V19 recipe (one press):** `effect N` first, then `mode Single`, both ungated.
+The effect row sets Group slot 1, the mode command re-promotes it every press.
+
+### Value space: probably POSITIONAL everywhere
+
+V18 P2 displayed value 19 as **Turntable FX in a Group slot**. Positionally 19 is Turntable FX;
+in cmdr's table 19 is Reverb. That suggests one positional space for both modes, which would mean
+the right-hand banks (84/62/42, 13/19/7, 14/17/34) are also wrong — 84 and 62 are out of range
+(max 43). To verify: report the effect names actually shown in the right-hand slots.
+
+If positional, the right-side presets should become:
+
+| Bank | Slot 1 | Slot 2 | Slot 3 |
+|---|---|---|---|
+| PS1 macros | Strretch (Slow) = 41 | Strretch (Fast) = 42 | WormHole = 33 |
+| PS2 | Delay = 1 | Reverb = 2 | Filter LFO = 9 |
+| PS3 | Beatmasher 2 = 7 | Gater = 6 | Tape Delay = 29 |
+
 ### FINDING (2026-12-26, user-identified): the effect-select command only works in GROUP
 
 Rig test: with FX Unit 1 manually set to **Group**, `SHIFT+Select 2` correctly produced the
