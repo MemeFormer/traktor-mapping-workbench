@@ -104,12 +104,36 @@ The old idea of 3 buttons ramping `Dry/Wet` via `Auto Repeat` is **discarded** (
 
 ## 5. Next Safe Steps
 
-1. **First — Stop `Auto Repeat` & fix `FX1.Select 2 / 3` switching bug:**
-   - Ensure `[ ] Auto Repeat` is **unchecked** on all 6 `FX1.Select 1–3` `Dry/Wet Adjust` rows (especially `Select 3`) and restart Traktor if `Dry/Wet` is latched.
-   - Screenshot `FX1.Select 2` and `FX1.Select 3` sorted by `Mapped to` to confirm no stock `Effect 2/3 Selector` rows remain.
-   - Delete extra `Effect 2/3 Selector` rows from `FX1: PS2 Single` and `FX1: PS3 Single`; test `PS1 ↔ PS2 ↔ PS3`. If `Single ↔ Single` (`PS2 ↔ PS3`) still needs 2 presses, test adding `Cond2: FX Panel Mode.FX Unit 1 = Group` on the `FX Unit Mode Selector = Single` rows (or recreate `Effect 1 Selector` after `Mode Selector`).
+1. **Test V08 FX1 fix on rig (file: `mappings/current/ddj_t1_..._V08_FX1fix_EXPERIMENTAL.tsi`):**
+   - Delete old `Pioneer.DDJ-T1` device, import V08 via `Add… › Import TSI › Import Other…`, set ports to `DDJ-T1`.
+   - Test `SHIFT + Select 1 → 2 → 3 → 2`: Gater↔Iceverb should switch on first press now.
+   - If it works: `Edit… › Export`, promote to current. If `Single ↔ Single` still needs 2 presses, try adding `Cond2: FX Panel Mode.FX Unit 1 = Group` on the Mode Selector rows.
 2. **Decide 3 things before writing new FX performance rows:**
    - **Left `FX1` (`Select 1–3` without `Auto Repeat`):** Manual `Inc`/`Dec` step taps (`M7=0/1`), `Direct` preset jumps, or rethink `Select 1–3` now that `Auto Repeat` is out?
    - **Right Instant FX host:** `FX2` (`2 FX Units`) or `FX3/4` (`4 FX Units`)?
    - **First prototype button & UI check:** Pick **one** effect (`Iceverb`, `Filter:92`, `Gater`, or `Turntable FX`), open it in Traktor's `Single` panel, note exact left-to-right Knob 1–3 & Button 1–3 names, and verify how `Effect 1 Selector` / `FX Store Preset` initializes knobs on a cold start.
 3. **Export (`Edit… › Export`)** after cleaning `FX1` before moving on to `FX2`.
+
+---
+
+## 6. Session Log: 2026-12-25 — TSI Tooling Breakthrough
+
+**Context:** User discovered Super Xtreme Mapper (SXM) and CMDR. Investigated why DDJ-T1 only resolves to "genericDevice" in SXM.
+
+**Key findings** (full details: `reference/RESEARCH_2026-12-25_tsi_tooling.md`):
+- DDJ-T1 has **two layers**: native HID (`Pioneer.DDJ-T1`, ports `HID:xxxx`, 137 named controls) and MIDI (`Generic MIDI`, port `DDJ-T1 (DDJ-T1)`, documented in manual). User's mapping is on the native layer.
+- SXM profiles map physical controls → MIDI addresses. Native rows have no MIDI addresses (they use control names), so SXM preserves them opaquely → "genericDevice". A DDJ-T1 profile would only cover the MIDI layer.
+- CMDR (Windows/WPF, GPLv3, unmaintained since 2020) treats DDJ-T1 as proprietary. Not usable on macOS, but its `TsiLib` is the format reference.
+- TSI format fully reverse-engineered (SXM docs + CMDR source).
+
+**Decisions made:**
+- **AGENTS.md contract changed:** Programmatic `.tsi` generation/modification is now allowed. Generated files are experimental until rig-tested, always new filenames, never touch `mappings/stock/` or `reference/`. (User explicitly granted permission to remove the old prohibition.)
+- **Tooling built:** `scripts/tsi_inspect.py` (parser), `scripts/tsi_dump.py` (dumper), `scripts/tsi_write.py` (writer). All read/write the native TSI format.
+- **Stage 1 complete:** FX1.Select 2/3 bug fixed programmatically (4 rows removed). File pushed to branch `arena/23d4d0c9-traktor-mapping-workbench` on GitHub.
+
+**Open decision (Stage 2):** User is on the fence between:
+- **Path A:** Auto-translate native mapping → MIDI layer → use SXM (requires rebuild, loses native behaviors)
+- **Path B:** Build our own web editor for the native layer (no rebuild, keeps everything, but it's our tool)
+User has NOT decided yet. Stage 1 (writer proof) was the agreed first step. Next session should ask about Stage 2 after V08 test results.
+
+**Workflow note:** Arena sessions end when PR is created; new sessions start on new branches without conversation context. This HANDOFF + RESEARCH docs are the continuity mechanism. Always push the branch to GitHub so files are downloadable.
