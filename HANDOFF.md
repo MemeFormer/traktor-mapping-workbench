@@ -137,6 +137,26 @@ robust fix is to never cross modes.
 Result: no preset press can trigger a mode change, so preset switching should be atomic
 (one press), and Single/Group features stay permanently available on their own side.
 
+### FINDING (2026-12-26, user-identified): the effect-select command only works in GROUP
+
+Rig test: with FX Unit 1 manually set to **Group**, `SHIFT+Select 2` correctly produced the
+intended Single effect — but only once; re-setting Group manually and pressing `SHIFT+Select 3`
+worked again. Pressing again while already Single does nothing.
+
+Model that fits every observation so far:
+
+1. `Effect 1 Selector` (362) with a Direct value **only applies while the unit is in Group**.
+   The value lands in **Group slot 1**.
+2. Switching the unit to **Single promotes Group slot 1** to be the single effect.
+3. Therefore a Single preset must run: *enter Group → set the effect → switch to Single*.
+   When the unit is already Single and only the effect row fires, nothing happens — which is
+   exactly why the presets "work once" after a manual reset to Group.
+
+Open question: in which order does Traktor execute several rows bound to the same control?
+Migration shows the mode row first in the file yet the effect still landed when starting from
+Group, which is consistent with **bottom-up** execution (or with the mode change being applied
+after the batch). Probe V18 distinguishes the two.
+
 ### FINDING (2026-12-26): effect indices differ per FX unit mode
 
 Reading our own probe rows back in Traktor's Controller Manager showed value `13` displays as
