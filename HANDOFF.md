@@ -103,9 +103,54 @@ The old idea of 3 buttons ramping `Dry/Wet` via `Auto Repeat` is **discarded** (
 
 ---
 
+
+## 5b. Design decision 2026-12-25: one unit per mode (V12)
+
+**Problem found:** every FX preset that changed the FX unit mode cost two presses.
+Evidence chain:
+
+* V08 (extra Effect 2/3 rows removed): PS1↔PS2↔PS3 still needed the PS1 detour.
+* V10 (mode row gated with `Cond2: FX Unit 1 Mode = Group`): worse — PS2↔PS3 still two
+  presses **and** PS1 regressed. Byte audit: only 2 bytes differed from V09
+  (`Cond2Id` 0 → 2301 on bindings 903/911), so the write was clean; the gate itself was wrong.
+* Stock mapping: FX Select buttons never touch FX Unit Mode, and they use
+  Increment/Decrement rather than Direct values. Mode is only driven by the MODE button,
+  as a conditional toggle (`set if currently the other mode`).
+
+**Conclusion:** Traktor applies an FX unit mode change deferred, so a Direct effect-select
+in the same button press is evaluated against the old panel and discarded. A second press
+succeeds because the mode has settled. No row order or condition can fix that — the only
+robust fix is to never cross modes.
+
+**Design:** each FX unit keeps exactly one mode for good.
+
+* **FX1 (left, Deck A side) = Single only.** Presets are pure slot selection:
+  `SHIFT+Select 1/2/3` → Effect 1 Selector Direct.
+* **FX2 (right, Deck B side) = Group only.** The three macro FX stay loaded and always
+  in reach; nothing switches the mode.
+* Mode buttons became **one-way locks** instead of toggles:
+  * binding 445 (`SHIFT+FX1 MODE`): set Single **only if currently Group** — kept as is.
+  * binding 446 (set Group if Single): **removed**, so FX1 can never leave Single.
+  * binding 444 (`FX2 MODE`): set Group **only if currently Single** — kept as is.
+  * binding 443 (set Single if Group): **removed**, so FX2 can never leave Group.
+
+Result: no preset press can trigger a mode change, so preset switching should be atomic
+(one press), and Single/Group features stay permanently available on their own side.
+
+### Current left-side preset values (V12)
+
+| Preset | Binding | Effect index | Name |
+|---|---|---|---|
+| `SHIFT+Select 1` | 892 | 17 | Gater (placeholder — chosen arbitrarily) |
+| `SHIFT+Select 2` | 905 | 6 | Phaser Flux |
+| `SHIFT+Select 3` | 913 | 20 | index not in cmdr table (gap 20–23) — check Traktor UI |
+
+Effect index table now in `scripts/traktor_effects.json` (44 named effects, extracted from
+cmdr `Enums/Effect.cs`). Note the old HANDOFF labels were wrong: Gater = 17, Iceverb = 18.
+
 ## 5. Next Safe Steps
 
-1. **V09 is current working mapping** (`mappings/current/ddj_t1_..._V09_deckAfx_EXPERIMENTAL.tsi`, 395 rows). Pipeline proven: script fix → import → test → works.
+1. **V12 is the current test candidate** (`mappings/current/ddj_t1_..._V12_leftSingle_rightGroup_EXPERIMENTAL.tsi`, 382 rows). V11 is the fallback if V12 misbehaves.
 2. **Remove Dry/Wet sweeps (V10):** Delete 6 `Dry/Wet Adjust` Inc/Dec rows on `FX1.Select 1/2/3` (M1=0). Plain Select 1/2/3 become unassigned. Simplifies before rebuilding parameter control.
 3. **Fix PS2↔PS3 switching:** PS1 detour still needed. Try `Cond2: FX Panel Mode.FX Unit 1 = Group` on Mode Selector rows, or reorder (Effect 1 Selector after Mode Selector). Requires writer extension (field modification).
 4. **Decide 3 things before writing new FX performance rows:**

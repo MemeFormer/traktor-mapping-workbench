@@ -139,14 +139,23 @@ def remove_bindings_from_diom(diom_payload, remove_ids):
 
 # ---- CMAD field modification ------------------------------------------------
 
-def modify_cmad_conditions(cmad_payload, cond2_id=None, cond2_target=None, cond2_value=None):
-    """Modify Cond2 fields in a CMAD payload. Returns new payload.
+def modify_cmad_conditions(cmad_payload, cond2_id=None, cond2_target=None,
+                           cond2_value=None, set_value_raw=None, cond1_value=None):
+    """Modify CMAD fields in a CMAD payload. Returns new payload.
     CMAD layout: 12x uint32/float (48 bytes) + comment (wide string) +
-    Cond1Id/Target/Value (12) + Cond2Id/Target/Value (12) + ..."""
+    Cond1Id/Target/Value (12) + Cond2Id/Target/Value (12) + ...
+
+    set_value_raw writes a raw uint32 bit pattern into SetValueTo (offset 44);
+    Traktor stores enums (effect index, unit mode) as float-encoded integers,
+    so e.g. effect 17 is stored as the float whose bits are 0x00000011."""
     buf = bytearray(cmad_payload)
+    if set_value_raw is not None:
+        struct.pack_into('>I', buf, 44, set_value_raw)
     # skip 48-byte header, then comment wide string
     _, off = read_wide_string(bytes(buf), 48)
     # Cond1: off..off+12, Cond2: off+12..off+24
+    if cond1_value is not None:
+        struct.pack_into('>I', buf, off + 8, cond1_value)
     cond2_off = off + 12
     if cond2_id is not None:
         struct.pack_into('>I', buf, cond2_off, cond2_id)
@@ -289,8 +298,13 @@ def main():
         if a == '--set-cond2':
             # format: bindId:condId:target:value (repeatable)
             bid, cid, tgt, val = args[i + 1].split(':')
-            modifications[int(bid)] = {
-                'cond2_id': int(cid), 'cond2_target': int(tgt), 'cond2_value': int(val)}
+            modifications.setdefault(int(bid), {}).update({
+                'cond2_id': int(cid), 'cond2_target': int(tgt), 'cond2_value': int(val)})
+        if a == '--set-value-raw':
+            # format: bindId:int  (writes uint32 bit pattern into SetValueTo,
+            # which Traktor uses for float-encoded enums such as effect index)
+            bid, val = args[i + 1].split(':')
+            modifications.setdefault(int(bid), {}).update({'set_value_raw': int(val)})
     if not remove_ids and not modifications:
         print('nothing to do: pass --remove-bindings and/or --set-cond2', file=sys.stderr)
         sys.exit(1)
