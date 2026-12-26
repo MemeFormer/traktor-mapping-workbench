@@ -116,3 +116,40 @@ Verified from the dumps (matches HANDOFF.md exactly):
 gives us everything a profile needs). C is technically feasible — the format is
 fully reverse-engineered — but it breaks the project's operating contract and
 must not be done without an explicit decision to change that contract.
+
+## Addendum 2026-12-25 (later session): FX mode vs. effect selection
+
+Source: `cmdr` `cmdr.TsiLib/Enums/Effect.cs` → extracted to `scripts/traktor_effects.json` (44 named values).
+
+Evidence from the stock/factory DDJ-T1 mapping (`mappings/stock/ddj-t1_mapping_backup.tsi`):
+
+* The stock mapping has **no** FX Unit Mode Selector command on the FX Select buttons.
+  Mode is only driven by the dedicated `FX1.Mode` / `FX2.Mode` buttons (bindings 443–446).
+* Those two rows form a toggle using the mode itself as condition:
+  * `setValueTo = 1` (Single) with `Cond1: 2301 target 0 = 0`
+  * `setValueTo = 0` (Group) with `Cond1: 2301 target 0 = 1`
+  * Only the reading "condition value 0 = Group, 1 = Single" is self-consistent, so a
+    mode condition `2301:0=0` means "unit currently in Group".
+* Stock select buttons use `Effect 1/2/3 Selector` in **Increment/Decrement** mode
+  (interaction 5/6), never Direct-with-value.
+
+Observed on the rig (custom mapping):
+
+* V09 (mode set on every preset press): PS2↔PS3 needs the PS1 detour.
+* V10 (mode row gated by `Cond2: 2301:0=0`, i.e. only fire when in Group): worse —
+  PS2↔PS3 still two presses **and** PS1 regressed. Byte audit: V10 differed from V09
+  by exactly 2 bytes (`Cond2Id` 0 → 2301 on bindings 903/911); no structural damage.
+
+Working hypothesis: Traktor applies the FX unit mode change **deferred**, so a Direct
+effect-select issued in the same button press is evaluated against the old panel state
+and discarded. A second press then succeeds because the mode is already settled. If true,
+**any preset that crosses modes costs two presses**, and no row ordering or condition can
+fix it — the fix is to stop crossing modes.
+
+Implication for the preset design: put all three presets in the same FX unit mode
+(Group), so preset switching is pure slot selection with no mode transition.
+
+Also worth noting: the preset effect indices in use (PS1 = 7/2/8, PS2 = 6, PS3 = 20) map to
+Filter LFO / Flanger Pulse / Filter Pulse (Group slots), Phaser Flux, and an index outside
+cmdr's enum (gap 20–23). The "Gater"/"Iceverb" labels in older HANDOFF notes are therefore
+unverified; Gater = 17, Iceverb = 18.
