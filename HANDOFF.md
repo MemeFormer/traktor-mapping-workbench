@@ -148,6 +148,18 @@ Result: no preset press can trigger a mode change, so preset switching should be
 Effect index table now in `scripts/traktor_effects.json` (44 named effects, extracted from
 cmdr `Enums/Effect.cs`). Note the old HANDOFF labels were wrong: Gater = 17, Iceverb = 18.
 
+
+## 5c. Evidence ledger for a possible MIDI rebuild
+
+`reference/CASE_FOR_MIDI_REBUILD.md` collects concrete cases where the native
+`Pioneer.DDJ-T1` layer forces second-best solutions, with severity (S1 annoyance /
+S2 forced compromise / S3 blocked), an evidence tag (`[tsi]` `[rig]` `[manual]` `[forum]`
+`[hypo]`) and a rebuild verdict (✅ would fix / ❓ unclear / ❌ would not fix).
+
+Seeded with 6 entries (2× S3, 4× S2). Notably R-005 (FX mode switching) is marked ❌ — it is a
+Traktor-internal behaviour, so it must not be used as a rebuild argument. Append new cases as
+they appear; do not delete old ones, strike them through if disproven.
+
 ## 5. Next Safe Steps
 
 1. **V12 is the current test candidate** (`mappings/current/ddj_t1_..._V12_leftSingle_rightGroup_EXPERIMENTAL.tsi`, 382 rows). V11 is the fallback if V12 misbehaves.
