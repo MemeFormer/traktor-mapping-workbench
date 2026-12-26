@@ -137,6 +137,37 @@ robust fix is to never cross modes.
 Result: no preset press can trigger a mode change, so preset switching should be atomic
 (one press), and Single/Group features stay permanently available on their own side.
 
+### SOLVED (2026-12-26): the Single-preset recipe
+
+V20 results, decoded from the rig (starting state in brackets):
+
+| Probe | Rows | From Group | From Single |
+|---|---|---|---|
+| A | `mode GROUP` -> `effect 8` -> `mode SINGLE` | one press, Delay T3 in Single | one press, Delay T3 in Single |
+| B | `mode GROUP` -> `effect 19` | slot 1 = Turntable FX, stays Group | nothing visible |
+| C | `effect 6` -> `mode GROUP` -> `mode SINGLE` | needs two presses | never works |
+
+**Rule: `FX Unit Mode Selector = Group` -> `Effect 1 Selector = N` -> `FX Unit Mode Selector = Single`,
+in that order, all bound to the same button, ungated, executed on one press.**
+
+Why it works: the effect command only writes **Group slot 1**, and the switch to Single is what
+promotes that slot into the single effect. So the unit must genuinely pass through Group first —
+which also means the effect row has to come *after* the Group command (probe C proves the reverse
+order fails).
+
+### Value space is POSITIONAL for both modes
+
+Probe B displayed value 19 as **Turntable FX in a Group slot** (positionally 19 = Turntable FX;
+cmdr says 19 = Reverb). So there is one positional table (`scripts/traktor_effects.json` -> `single`)
+shared by Group and Single. The right-hand banks had been written with cmdr's sparse internal IDs
+(84/62/42 — 84 and 62 are out of range, max 43) and were silently clamped. Now corrected:
+
+| Bank | Slot 1 | Slot 2 | Slot 3 |
+|---|---|---|---|
+| PS1 | Strretch (Slow) 41 | Strretch (Fast) 42 | WormHole 33 |
+| PS2 | Delay 1 | Reverb 2 | Filter LFO 9 |
+| PS3 | Beatmasher 2 7 | Gater 6 | Tape Delay 29 |
+
 ### FINDING (2026-12-26, from V18 ordering probe): rows run top-down, one mode command per press
 
 V18 results on the rig (probe rows on the three left Select buttons):
