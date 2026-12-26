@@ -56,9 +56,9 @@ Note: Unit stays on **`HOT CUE`** mode permanently (`MOVE` mode still has stock 
   * `M1=1` (`Comment: FX1: PS1 Group`): `FX Unit Mode Selector = Group`, `Effect 1 = Beatmasher 2`, `Effect 2 = Reverb`, `Effect 3 = Delay T3` — **works reliably**.
   * `M1=0`: Currently holds `Dry/Wet Adjust` `Inc` (`M7=0`) and `Dec` (`M7=1`), `Auto Repeat` OFF.
   * Stock `Effect 1 Selector` rows reset to `n/a` with `Comment: DELETED`.
-* **`FX1.Select 2` & `FX1.Select 3` (BUGGY — NEEDS CLEANUP FIRST):**
-  * `M1=1` (`FX1: PS2 Single` = `Gater`, `FX1: PS3 Single` = `Iceverb`): Currently still contain extra `Effect 2 Selector` & `Effect 3 Selector` rows copied from `PS1 Group`, and show a switching bug (`Gater ↔ Iceverb` fails on 1st press or only works right after `PS1 Group`). Also verify no stock `Effect 2/3 Selector` rows remain on `FX1.Select 2/3`.
-  * `M1=0`: Currently holds `Dry/Wet Adjust` `Inc`/`Dec` (`Auto Repeat` OFF on `Select 2`, **still ON on `Select 3`** if not unchecked after the last test — **uncheck `Auto Repeat` on `Select 3` immediately**, because `Auto Repeat` latches `Dry/Wet` to `100%`!).
+* **`FX1.Select 2` & `FX1.Select 3` (FIXED programmatically 2026-12-25, pending rig test):**
+  * `M1=1` (`FX1: PS2 Single` = `Gater`, `FX1: PS3 Single` = `Iceverb`): Extra `Effect 2 Selector` & `Effect 3 Selector` rows removed by script (`scripts/tsi_write.py`, bindings 907/909/915/917). Each now has only `FX Unit Mode Selector` + `Effect 1 Selector`. File: `mappings/current/ddj_t1_..._V08_FX1fix_EXPERIMENTAL.tsi` (396 rows, was 400). **Test on rig: PS1 ↔ PS2 ↔ PS3 switching.**
+  * `M1=0`: `Dry/Wet Adjust` `Inc`/`Dec` with `Auto Repeat` verified OFF on all rows (was already OFF — HANDOFF warning resolved).
 * **`FX2`:** Completely stock right now (`FX2.Select 1–3` have `Inc`/`Dec` stepping rows; user currently keeps Macro FX / `Strrretch (Fast)` in Group mode on `FX2`).
 
 ---

@@ -42,19 +42,20 @@ Where an unverified claim affects a design decision, turn it into a short, concr
 
 - **One button first, then batch:** Build and test **one** button/row group first. Only then expand to the other buttons/decks. Remind the user to `Edit… › Export` before major edits or after finishing a stage.
 - **Keep terminology strict:** `FX1` = left FX unit, `FX2` = right FX unit, `Select 1 / 2 / 3` = the three `SELECT/BACK` buttons, `MODE` = `ADVANCED/CHAINED`, `Preset 1 / 2 / 3` (`PS1–3`) = setups loaded by `SHIFT + Select 1–3`.
-- **Copy-paste codeblocks in Traktor's actual UI workflow order:**
-  Always put build instructions inside a cleanly spaced `text` codeblock, following the exact order that keeps copied rows grouped in `n/a` before `Mapped to` teleports them away:
-  1. `Add In… / Add Out…` path (or `Duplicate` from which exact row)
-  2. `Assignment` (carried on duplicate)
-  3. `Modifier Conditions` (`Cond1`, `Cond2` — carried on duplicate)
-  4. `Comment` (always give a clear label, ideally including hidden options/values!)
-  5. `Mapped to` (give the exact dropdown path, e.g. `FX1 > Select 2` or `Deck > A > Loop Active`, noting hardware `DECK` switches if using `Learn`)
-  6. `Type of Controller` → `Interaction Mode`
-  7. `Button Options` (`Set to value`, `Invert`, `Resolution`) or `LED Options` (`Controller Range`, `MIDI Range`, `Invert`, `Blend`)
+- **Two ways to propose changes** (pick per task, or offer both):
+  1. **Traktor UI steps** — put build instructions inside a cleanly spaced `text` codeblock, following the exact order that keeps copied rows grouped in `n/a` before `Mapped to` teleports them away:
+     1. `Add In… / Add Out…` path (or `Duplicate` from which exact row)
+     2. `Assignment` (carried on duplicate)
+     3. `Modifier Conditions` (`Cond1`, `Cond2` — carried on duplicate)
+     4. `Comment` (always give a clear label, ideally including hidden options/values!)
+     5. `Mapped to` (give the exact dropdown path, e.g. `FX1 > Select 2` or `Deck > A > Loop Active`, noting hardware `DECK` switches if using `Learn`)
+     6. `Type of Controller` → `Interaction Mode`
+     7. `Button Options` (`Set to value`, `Invert`, `Resolution`) or `LED Options` (`Controller Range`, `MIDI Range`, `Invert`, `Blend`)
+  2. **Generated `.tsi`** — scripts may read, modify, and write `.tsi` files (format documented in `reference/RESEARCH_2026-12-25_tsi_tooling.md`). Generated files always go to a new filename, are labeled **experimental** until tested on the rig, and the user imports them via `Add… › Import TSI › Import Other…` after deleting the old device. State exactly which rows changed (use `scripts/tsi_dump.py` before/after).
 - **No compressed shorthand:** Never write "duplicate twice for 2 & 3" without listing every resulting row explicitly. List rows in order when batch-editing (`1–16`).
 - **Safe deletion:** Prefer `Reset` + `Comment: DELETED` over hard-deleting unfamiliar stock rows until verified clean.
 - **Throwaway tests:** Put throwaway rows on an unmistakable test slot with `Comment: throwaway`, screenshot what's needed, and delete immediately.
-- **Screenshots:** Ask for a specific sort (`Mapped to` to inspect one control's interactions; `Control` for cross-deck batching; `Comment` for custom blocks). Do not ask for `Button Options` screenshots on every row when `Comment` or one sample row covers the pattern.
+- **Screenshots:** Ask for a specific sort (`Mapped to` to inspect one control's interactions; `Control` for cross-deck batching; `Comment` for custom blocks). Do not ask for `Button Options` screenshots on every row when `Comment` or one sample row covers the pattern. When a generated `.tsi` is used, the before/after dump replaces screenshots for verifying row state.
 
 ## Answers
 
