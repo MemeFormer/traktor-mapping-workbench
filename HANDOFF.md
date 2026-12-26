@@ -149,9 +149,25 @@ presets look right). The left presets were given Group values while their unit s
 Traktor coerced them to the same entry — the reason every left preset showed `Tape Delay` and
 repeated presses did nothing.
 
-**To finish the left side:** transcribe the Single-mode list from the Value dropdown of a
-`Direct` row targeting FX Unit 1 while it is in Single, then set the three presets from that
-list instead of cmdr's.
+**Single-mode list transcribed** (2026-12-26) from Traktor's Value dropdown
+(`reference/Screenshot 2026-12-26 at 22.41.11.pdf`, 44 entries, first to last) and stored as
+`scripts/traktor_effects.json` → `single`. Two independent confirmations that the list is
+positional and that Direct works: value 13 renders as `Filter:92 Pulse` (index 13) and value 29
+renders as `Tape Delay` (index 29) — the latter being exactly the "always Tape Delay" symptom.
+
+Single indices now used on the left:
+
+| Preset | Effect | Index |
+|---|---|---|
+| `SHIFT+Select 1` | Delay T3 | 8 |
+| `SHIFT+Select 2` | Turntable FX | 19 |
+| `SHIFT+Select 3` | Gater | 6 |
+
+**Two index spaces, do not mix:**
+* **Single mode** → positional index into the 44-entry dropdown list (`single` key).
+* **Group slots** → Traktor's sparse internal effect IDs, which is what cmdr's enum holds
+  (`group_internal_ids` key). The right-hand unit's presets (84/62/42, 13/19/7, 14/17/34) use
+  this space and were confirmed correct on the rig.
 
 ### Left-side presets (V14): mode row is mandatory
 
