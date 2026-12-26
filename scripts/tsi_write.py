@@ -233,7 +233,8 @@ def set_conditions_from_diom(diom_payload, modifications):
 # ---- row cloning -------------------------------------------------------------
 
 def rebuild_cmad(cmad_payload, target=None, set_value_raw=None, comment=None,
-                 cond1_id=None, cond1_value=None, cond2_id=None, cond2_value=None):
+                 cond1_id=None, cond1_value=None, cond2_id=None, cond2_value=None,
+                 interaction_mode=None):
     """Return a CMAD payload with individual fields replaced.
 
     The comment is a wide string that sits between the 48-byte header and the
@@ -243,6 +244,8 @@ def rebuild_cmad(cmad_payload, target=None, set_value_raw=None, comment=None,
     header = bytearray(cmad[:48])
     if target is not None:
         struct.pack_into('>i', header, 12, target)
+    if interaction_mode is not None:
+        struct.pack_into('>I', header, 8, interaction_mode)
     if set_value_raw is not None:
         struct.pack_into('>I', header, 44, set_value_raw)
     body = cmad[48:]
@@ -304,7 +307,7 @@ def apply_edits_to_ddcb(ddcb_payload, remove_ids=frozenset(), modifications=None
                 fields = {k: v for k, v in spec.items()
                           if k in ('target', 'set_value_raw', 'comment',
                                    'cond1_id', 'cond1_value', 'cond2_id',
-                                   'cond2_value')}
+                                   'cond2_value', 'interaction_mode')}
                 kept.append(('CMAI', clone_cmai(src, spec['new_binding_id'],
                                                 control_id, **fields)))
 
@@ -464,6 +467,7 @@ def main():
             parts += [''] * (8 - len(parts))
             src, new_b, cmd_id, tgt, val, ctrl, cmt, before = parts[:8]
             extra = parts[8].split(',') if len(parts) > 8 and parts[8].strip() else []
+            imode = parts[9] if len(parts) > 9 else ''
             spec = {
                 'src': int(src),
                 'new_binding_id': int(new_b),
@@ -484,6 +488,8 @@ def main():
             for name, v in zip(names, extra):
                 if v.strip() and v.strip() != '-':
                     spec[name] = int(v)
+            if imode.strip() and imode.strip() != '-':
+                spec['interaction_mode'] = int(imode)
             clones.append(spec)
         if a == '--set-comment':
             # format: bindId:comment text
