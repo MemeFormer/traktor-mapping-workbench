@@ -183,3 +183,54 @@ against cmdr; Single still to be transcribed from Traktor's dropdown).
 
 **Open item:** transcribe the Single-mode list from the Value dropdown of a `Direct` row whose
 target unit is in Single mode; then map the three left presets onto real Single indices.
+
+## Addendum 3 (2026-12-26): why FX mapping commands keep getting "ignored"
+
+Sources:
+
+* Flashflooder, *Instant Gratification style effects* — the canonical one-button FX stack.
+* DJ TechTools, *4 Practical Traktor MIDI FX Mappings* — step-by-step recipe with mode + effect.
+* NI *How to map instant effects in TRAKTOR* — the 7-command stack.
+* DJ TechTools forum thread *One button: select AND enable effect* (2012) — our exact symptom.
+* `pumpupthedj` write-up on Traktor 2.5's FX unit — explains the mechanism.
+* Traktor Pro manual, Preferences → Effects — option wording.
+
+### The mechanism
+
+1. **Traktor stores a preset (snapshot) per effect**, holding Dry/Wet, on/off, parameters, and
+   button states. "Restore parameters when switching FX" (Preferences → Effects) controls part of
+   this behaviour.
+2. Since Traktor 2.5 the preset is applied **after** all commands of one button press:
+   `change effect/mode -> your commands -> preset applied`. So a mapping that changes the effect
+   or the FX unit mode has its own settings **overwritten at the end of the same press**.
+   Pre-2.5 the order was `change -> preset -> command`, which is why old recipes worked.
+3. Switching mode Group -> Single restores the unit's saved state, so an effect selected in the
+   same press can be discarded. The 2012 forum thread hit exactly this:
+   *"traktor just ignores everything after the mode=single if the effects unit was in group mode
+   previously"*.
+
+### The documented workarounds
+
+* **Uncheck `Restore parameters when switching FX`** (Preferences → Effects). Helps, but in 2.5+
+  buttons are still reset on mode change.
+* **Append `FX Store Preset` (command 326) as the LAST command on the button.** Then the order
+  becomes `change -> your commands -> store -> apply`, and the applied preset is the state you
+  just created. This is the trick that makes one-press preset buttons survive the snapshot
+  restore.
+* **A real "one button = exact sound" preset needs 5-7 commands**, per all three tutorials:
+  `FX Unit Mode Selector` (Direct → Single/Group), `Effect 1/2/3 Selector` (Direct → effect),
+  `Dry/Wet Adjust` + `Knob 1/2/3` (Direct → values), `Unit On` (in Single) or `Button 1/2/3`
+  (in Group) to activate, and `FX Store Preset` last.
+* In **Single** mode the effect is activated with `Unit On (FX Unit)`; in **Group** mode with
+  `Button 1/2/3` (each slot has its own on/off). This is the "different philosophy" the user
+  described, and it is why `Button 1/2/3` rows do nothing useful in Single mode.
+
+### What this explains about our own dead ends
+
+* Effect selection appearing to "only work in Group" — the selection did apply, then the mode
+  switch applied the stored preset and reverted the unit.
+* "Works once, then never again" — after the first press the unit already sits in the target
+  mode, so no mode change (and no preset restore) happens, and a bare effect row is not enough
+  to make the unit re-apply it.
+* Two mode commands in one press behaving randomly — each mode change triggers a preset
+  application.
