@@ -38,7 +38,7 @@ context for that one test and for continuing afterwards.
 | `M1` | `Shift` | `SHIFT` while held | stock, active |
 | `M2–M5` | `Deck.A/B/C/D.Cue Delete` | `MODE/DELETE` per deck | stock + LED blink, active |
 | `M6` | `Mixer.Browse Tree` / `Favorites/Rec` | browser | stock, untouched |
-| `M7` | built on `FX1.Mode` | left `ADVANCED/CHAINED` hold | currently unused |
+| `M7` | `FX1.Mode` (bind 888) | was meant as left `ADVANCED/CHAINED` hold | **set but never consumed** — no row tests `M7`; harmless dead weight, cleanup candidate |
 | `M8` | — | free | free |
 
 **Locked controls** (no rows possible): `PLAY/PAUSE`, `CUE`, `IN`, `OUT`, `MOVE/HOT CUE` selector,
@@ -231,6 +231,9 @@ been confirmed on the rig; everything after that is experimental.
 - **Parameters are not set** by any preset yet (see §4.4).
 - **`FX1.Mode` (bind 445)** is stock: `Direct SINGLE`, `Cond1: 2301=0`, `Cond2: M1=1` — i.e.
   `SHIFT + MODE` still manually toggles. Leave it; it is a useful escape hatch while testing.
+- **Dead `M7` writer:** bind 888 sets `Modifier #7` from `FX1.Mode`, but no row anywhere tests
+  `M7` (verified in V22). Harmless, but it is noise in the Controller Manager — remove it when the
+  FX layer is finished.
 - **`FX2` needs one sanity check**: the bank names in §6 are what the positional table says, not
   what the user has seen.
 
@@ -320,8 +323,9 @@ Current: **R-001 … R-007**, counters S3 = 3, S2 = 4.
 3. Retune the right-hand banks once the user has heard them (§6 table).
 4. Then the parked items: Launchpad Mini beat/playing indicators, `SHIFT+KEY LOCK` = "This is the 1"
    (Set Grid Marker), Needle Strip ribbon.
-5. Keep `mappings/current/` to rig-tested exports; older scripts builds can move to
-   `mappings/archive/` once a version is confirmed.
+5. Keep `mappings/current/` as the active line: rig-tested files without a suffix, unverified
+   candidates suffixed `_EXPERIMENTAL`. Once a version is superseded and confirmed, it can move to
+   `mappings/archive/` so the folder stays readable.
 
 ---
 

@@ -16,7 +16,7 @@ Never invent hardware features, Traktor menu paths, knob values, or parameter or
 2. **Verified on this unit** (user tests and screenshots).
 3. **Inferred / online Traktor info** (must be labeled as unverified until tested on the real unit).
 
-Where an unverified claim affects a design decision, turn it into a short, concrete test (what to do, what to watch, what each outcome means). When a test proves an assumption wrong, state clearly what changed.
+Where an unverified claim affects a design decision, turn it into **one** short, concrete test (what to do, what to watch, what each outcome means) — never a multi-branch tour of tests; see the working rules below. When a test proves an assumption wrong, state clearly what changed.
 
 ## Verified `Pioneer.DDJ-T1` built-in device rules
 
@@ -33,14 +33,26 @@ Where an unverified claim affects a design decision, turn it into a short, concr
   - **`MIDI Range 0..1` = solid ON**; **`MIDI Range 0..127` = built-in hardware blink** (works even when paused; no `Beat Phase` hack needed).
 - **`Auto Repeat` rule (verified failure):** **`Auto Repeat` on `Inc`/`Dec` latches inside Traktor on `Pioneer.DDJ-T1`** (confirmed by `Dry/Wet = 100%` runaway persisting even with `In-Port = None`). **Do not use `Auto Repeat` in this mapping.**
 - **Firing order & `Hold` release safety (verified):**
-  - Multi-row commands on one button depend on creation order (`Mode Selector` → `Size Selector` → `Move`). Never confuse `Size Selector` with `Loop Size Selector`.
-  - `Duplicate` + `Learn` (or dropdown) preserves firing order for simple multi-row sets, though mode-switching (`FX Unit Mode Selector` → `Effect 1 Selector`) must still be tested on one button first.
+  - Multi-row commands on one button execute **top-down** in file order (rig-proven, V18/V20). The last mode command wins.
+  - `Duplicate` + `Learn` (or dropdown) preserves firing order. `scripts/tsi_write.py --clone` lets you place a row at an exact `insertBefore` position; always verify the resulting file order by re-parsing.
+  - **Traktor applies an effect preset snapshot AFTER all commands of one press** (since Traktor 2.5). Any press that changes the FX unit mode or the effect has its own settings overwritten at the end of the press. Workarounds: uncheck Preferences → Effects → `Restore parameters when switching FX`, and make `FX Store Preset` the **last** command of the press. Details: `reference/RESEARCH_2026-12-25_tsi_tooling.md` §Addendum 3.
   - If `SHIFT` is released before a `Hold` button (`M1=1`), the release `0` is blocked. Where instant release regardless of key-release order matters, add a safety-release row (`Direct = 0`, `Invert` checked, `M1=0`).
 - **Always check for duplicate active devices:** Never leave two active `Pioneer.DDJ-T1` entries on `DDJ-T1` ports (it fires every `Toggle` twice so `PLAY`, `ACTIVE`, `SYNC`, `FX1/2` look dead). Import backups via `Add… › Import TSI › Import Other…` after deleting the old device.
 
+## Verified FX rules (rig-proven 2026-12-26)
+
+- **Mode per unit (user decision):** left `FX1` = `Single` only, right `FX2` = `Group` only. Never propose a design needing the left unit in Group or the right unit in Single, and never a two-press detour during a set.
+- **`Effect N Selector` writes Group slot N only.** It does nothing to the single effect while the unit sits in Single. The switch `FX Unit Mode Selector` → `Single` **promotes Group slot 1** into the single effect, which is why `mode GROUP` → `effect N` → `mode SINGLE` works from either starting state.
+- **Two mode commands in one press are unreliable**; an effect row placed *before* the mode command never lands.
+- **Activation differs by mode:** in `Single` switch the effect on with `Unit On (FX Unit)`; in `Group` use `Button 1/2/3` per slot. `Button 1/2/3` rows are inert in Single.
+- **A one-press preset needs 5–7 rows:** mode → effect → `Dry/Wet` → `Knob 1/2/3` → `Unit On`/`Button N` → **`FX Store Preset` last**.
+- **Effect values are POSITIONAL in both modes**, one shared 44-entry table (`scripts/traktor_effects.json` → `single`), max index **43** — higher values are silently clamped. cmdr's sparse internal IDs are *not* the operative space.
+
 ## How to work & format instructions
 
-- **One button first, then batch:** Build and test **one** button/row group first. Only then expand to the other buttons/decks. Remind the user to `Edit… › Export` before major edits or after finishing a stage.
+- **Smallest coherent group, not single changes:** Batch independent changes into one version. The user explicitly rejects one-change-per-release testing as over-cautious; combos of *independent* changes in one version are welcome. Only genuinely coupled changes (where one fix could mask the other's failure) should be split. Remind the user to `Edit… › Export` before major edits or after finishing a stage.
+- **No step-by-step debug tours.** Do not hand the user multi-branch test protocols. Use the evidence already in the repo, decide, and act. If a rig test is truly unavoidable: **one press, one question.** (Standing instruction, 2026-12-26.)
+- **Never quote the user's own spitballing back as established fact.** Their careful, step-by-step observations are reliable; passing speculation is not. Label uncertainty explicitly instead of building on it.
 - **Keep terminology strict:** `FX1` = left FX unit, `FX2` = right FX unit, `Select 1 / 2 / 3` = the three `SELECT/BACK` buttons, `MODE` = `ADVANCED/CHAINED`, `Preset 1 / 2 / 3` (`PS1–3`) = setups loaded by `SHIFT + Select 1–3`.
 - **Two ways to propose changes** (pick per task, or offer both):
   1. **Traktor UI steps** — put build instructions inside a cleanly spaced `text` codeblock, following the exact order that keeps copied rows grouped in `n/a` before `Mapped to` teleports them away:

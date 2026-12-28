@@ -5,9 +5,15 @@ This repository centralizes the custom Pioneer DDJ-T1 mapping project for Trakto
 ## Folders
 
 - `mappings/stock/` — untouched factory `.tsi` backup; read-only.
-- `mappings/current/` — latest tested and exported working `.tsi`.
-- `mappings/archive/` — older milestone exports.
-- `reference/` — curated reference PDF and stock Controller Manager screenshots; read-only.
+- `mappings/current/` — the active development line: the last rig-tested export plus newer
+  script builds. A file without `_EXPERIMENTAL` in its name has been tested on the rig; anything
+  marked `_EXPERIMENTAL` has **not** and may not work.
+- `mappings/archive/` — superseded milestone exports.
+- `reference/` — curated reference PDFs and stock Controller Manager screenshots (never edit the
+  PDFs), plus project-written documents: the TSI format research, the MIDI-rebuild ledger and
+  the native-coverage audit. `chat_thread_FULL.md` is a **historical transcript**: it contains
+  rules that have since been reversed (e.g. the old ban on scripted `.tsi` editing). `AGENTS.md`
+  is the only current contract.
 - `scripts/` — `.tsi` reader (`tsi_inspect.py`, `tsi_dump.py`, `tsi_coverage.py`) and **writer**
   (`tsi_write.py`), plus command/effect tables. The format is documented in
   `reference/RESEARCH_2026-12-25_tsi_tooling.md`, so mapping edits can be scripted instead of

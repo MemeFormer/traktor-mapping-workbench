@@ -106,8 +106,10 @@ rebuild-neutral: 1
 * **Evidence:** `[tsi]` 137 proprietary `DCDT` control definitions in the current mapping;
   cmdr `Device.isGenericMidiDevice` treats `Pioneer.DDJ-T1`/`DJM-T1` as proprietary; SXM
   profile catalogue has no DDJ-T1 and no issue asking for one.
-* **Cost in practice:** this project's central pain. Every change is hand-edited in a UI that
-  was not built for 380+ rows. It is also why we had to write our own reader/writer.
+* **Cost in practice:** this project's central pain, and the reason the whole tooling effort
+  exists. Every change used to be hand-edited in a UI that was not built for 380+ rows. Since
+  2026-12-26 we do it with our own reader/writer (R-006), so the gap is bridged rather than
+  removed: it works, but only because we built and now maintain the tooling ourselves.
 
 ### R-003 — A single hardware control cannot be borrowed for a foreign function
 
@@ -122,8 +124,9 @@ rebuild-neutral: 1
   same control and gating them with conditions; the native function never truly goes away, and
   two roles on one button fight each other. On a MIDI layer the same button is just a note/CC
   and can be assigned to anything, with no residual native behaviour.
-* **Evidence:** `[tsi]` the current mapping is built on `M1` (hardware SHIFT) as the primary
-  modifier: 152 rows test `M1`, versus 31 for `M2` and 28 for `M3` (used for cue-delete).
+* **Evidence:** `[tsi]` the current mapping (V22) is built on `M1` (hardware SHIFT) as the primary
+  modifier: ~190 condition slots test `M1`, versus 31 for `M2` and 28 for `M3` (used for
+  cue-delete).
   `[rig]` user report: the compromise is a real ergonomic loss during performance.
 * **Cost in practice:** live ergonomics — the difference between a one-handed combo and
   reaching across the unit.
@@ -148,18 +151,24 @@ rebuild-neutral: 1
 
 ### R-005 — FX unit mode cannot be changed reliably from the controller
 
-* **Severity:** S2 · **Rebuild verdict:** ❌ · **Status:** worked around by redesign
+* **Severity:** S2 · **Rebuild verdict:** ❌ · **Status:** worked around (V22, pending rig test)
 * **What we wanted:** three performance presets per FX unit, freely mixing Group and Single
   ("advanced") modes — e.g. a macro bank next to two single-effect presets.
-* **What we got instead:** one mode per unit, forever: left = Single, right = Group.
-* **Why:** Traktor applies an FX unit mode change **deferred**, so a Direct effect-select in
-  the same button press is evaluated against the old panel and discarded; the preset only lands
-  on the second press. Proven empirically: gating the mode row with conditions made things
-  *worse*, not better, and the byte-level edit was verified to be clean (V10 vs V09 differed by
-  2 bytes).
-* **Evidence:** `[rig]` V08/V09/V10 tests; `[tsi]` the stock mapping also never changes FX mode
-  from the Select buttons; it only toggles mode from the MODE button and uses
-  Increment/Decrement for effect selection.
+* **What we got instead:** originally, one mode per unit, forever: left = Single, right = Group.
+* **Why it was blocked (corrected 2026-12-26):** the earlier note here said Traktor handles a mode
+  change *deferred* and evaluates an effect-select in the same press against the old panel. That is
+  the symptom, not the cause. The actual cause: **Traktor stores a preset snapshot per effect and,
+  since Traktor 2.5, applies it AFTER all commands of one button press**, so the press's own
+  settings are overwritten at the end of the press. Additionally, `Effect N Selector` always writes
+  **Group slot N**; it is the switch to `Single` that promotes slot 1 into the single effect.
+  Full write-up: `RESEARCH_2026-12-25_tsi_tooling.md` §Addendum 3.
+* **Workaround found:** append **`FX Store Preset`** as the last command of the press (so the
+  snapshot applied at the end *is* the state we built) and uncheck Preferences → Effects →
+  `Restore parameters when switching FX`. Implemented in V22 for the three left presets.
+* **Evidence:** `[rig]` V15–V20 probe series (ordering, from both starting modes);
+  `[forum]` 2012 DJ TechTools thread with the identical symptom and the preference fix;
+  `[tsi]` the stock mapping never changes FX mode from the Select buttons; it only toggles mode
+  from the MODE button and uses Increment/Decrement for effect selection.
 * **Rebuild verdict ❌:** this is a Traktor-internal behaviour, not a property of the native
   layer. A MIDI rebuild would hit the same wall. Recorded here so we do not later blame the
   native layer for it.
@@ -260,7 +269,7 @@ A full MIDI rebuild is not free, and the ledger should show that too.
 
 ---
 
-## Go / no-go threshold (draft, to be agreed)
+## Go / no-go threshold (draft — NOT agreed; still open as of 2026-12-26)
 
 Deliberately not decided yet. A first proposal to react to:
 

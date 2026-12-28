@@ -84,12 +84,13 @@ AutoRepeat, Invert, SoftTakeover, sensitivities, ValueUI, SetValueTo, Comment,
 2× conditions (M1–M8 = IDs 2548–2555), LED ranges, Resolution, UseFactoryMap.
 Enum commands store small ints in the SetValueTo float's bit pattern.
 
-## 5. What we built: read-only parser + dumper
+## 5. What we built first: parser + dumper (2026-12-25)
 
 `scripts/tsi_inspect.py` (parser), `scripts/tsi_dump.py` (dumper),
-`scripts/traktor_commands.json` (497 command names from CMDR). Read-only, per
-AGENTS.md. Full dumps: `reference/dumps/current_V07_dump.md` (400 rows),
-`reference/dumps/stock_dump.md` (353 rows).
+`scripts/traktor_commands.json` (497 command names from CMDR). These started out read-only because
+the project contract still forbade scripted `.tsi` writing; that contract was lifted by the user
+later the same day, and the tooling was extended into a writer — see **§5b**. Full dumps:
+`reference/dumps/current_V07_dump.md` (400 rows), `reference/dumps/stock_dump.md` (353 rows).
 
 Verified from the dumps (matches HANDOFF.md exactly):
 
@@ -128,20 +129,22 @@ were produced this way in one session. Practical consequences:
   the denormal `1.4e-45` — writing an integer here silently produces nonsense.
 * Generated files always get a new filename and stay experimental until imported and rig-tested.
 
-## 6. Options going forward
+## 6. Options considered (written 2026-12-25 — verdict column revised 2026-12-26)
 
 | Option | What | Risk / cost | Verdict |
 |---|---|---|---|
 | **A. Extend the dumper** | Bulk read-only dumps, stock↔current diffs, verify HANDOFF claims, plan edits from text | None (read-only) | **Done — keep using** |
 | **B. SXM DDJ-T1 profile** | JSON profile from the manual's MIDI table; PR to SXM | Only covers the **MIDI layer**; native device still uneditable there | Best "supportive role" contribution; does not fix the native device |
-| **C. Programmatic TSI writing** | Generate/modify `.tsi` from scripts (format is fully known) | **Violates AGENTS.md** ("do not generate or modify a mapping by editing .tsi data"); needs explicit contract override + live testing | Powerful but out of contract |
+| **C. Programmatic TSI writing** | Generate/modify `.tsi` from scripts (format is fully known) | Needs live testing of every generated file; contract now permits it (see below) | **CHOSEN — this is the project's main workflow** |
 | **D. CMDR** | Use the Windows editor | Windows-only, unmaintained, Traktor 3.5 compat unknown | Not practical on macOS |
 | **E. MIDI-layer migration** | Rebuild the mapping on a Generic MIDI device using the manual's table | Loses native-device behavior (locked controls, HID LED feedback); full rebuild | Last resort |
 
-**Recommendation:** A is in place. B is the genuine contribution path (the manual
-gives us everything a profile needs). C is technically feasible — the format is
-fully reverse-engineered — but it breaks the project's operating contract and
-must not be done without an explicit decision to change that contract.
+**Recommendation (revised 2026-12-26):** **C is now the primary workflow.** The user lifted the
+old "do not generate or modify a mapping by editing .tsi data" rule, so scripted edits are allowed
+— generated files just have to use new filenames and stay experimental until they are imported and
+rig-tested. A stays in daily use for verification (every write is re-parsed and dumped). B remains
+a genuine contribution path but is not needed for our own work. This section is kept because the
+reasoning behind the ❌ on D and E is still valid.
 
 ## Addendum 2026-12-25 (later session): FX mode vs. effect selection
 
