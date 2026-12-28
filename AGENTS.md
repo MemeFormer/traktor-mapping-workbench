@@ -12,7 +12,10 @@ Never imply that these environments are synchronized or interchangeable.
 
 ## Protected files and `.tsi` rules
 
-- Never modify, overwrite, or delete anything in `mappings/stock/` or `reference/`.
+- Never modify, overwrite, or delete anything in `mappings/stock/`, and never touch the reference
+  PDFs or Controller Manager screenshots in `reference/`. The documents in `reference/` that this
+  project wrote itself (`RESEARCH_…`, `CASE_FOR_MIDI_REBUILD.md`, `AUDIT_…`) are living documents
+  and are meant to be corrected when facts change.
 - Treat `.tsi` files as encoded/binary Traktor device data for the built-in `Pioneer.DDJ-T1` device. Do not invent mapping rows or hardware specifications.
 - `.tsi` files **may be generated or modified by scripts** — the format is fully documented in `reference/RESEARCH_2026-12-25_tsi_tooling.md`. Generated files are **experimental** until the user imports and tests them on the local rig; never present a generated `.tsi` as verified.
 - Propose mapping changes as either exact Traktor Controller Manager UI steps or as generated `.tsi` files. Generated files always go to a **new filename**; never overwrite an existing `.tsi` in place.
@@ -22,7 +25,7 @@ Never imply that these environments are synchronized or interchangeable.
 ## Mandatory reading and grounding order
 
 1. Read `SYSTEM_INSTRUCTIONS.md` first for rules, locked hardware controls, and the required Traktor UI workflow order.
-2. Read `HANDOFF.md` second for the current `Ist-Zustand`, `Soll-Zustand`, verified values, and `Next Safe Steps`.
+2. Read `HANDOFF.md` second for the current state: the mechanism section, the mapping lineage, the exact contents of the current candidate, and the next steps.
 3. If either file is still a placeholder, do not infer its missing contents. Ask the user for the full text before proceeding with work that depends on it.
 
-Keep verified facts from the manual, screenshots, and user tests strictly separate from unverified inferences. Turn unknowns into short, concrete tests for the user to run on their Mac. State clearly which environment can perform each test, and never describe an inference as a verified fact.
+Keep verified facts from the manual, screenshots, and user tests strictly separate from unverified inferences. Turn unknowns into short, concrete tests for the user to run on their Mac — one test, not a tour. State clearly which environment can perform each test, and never describe an inference as a verified fact.

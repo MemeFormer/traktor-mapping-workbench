@@ -1,6 +1,6 @@
 # Traktor Pro 3.5 Controller Mapping
 
-This repository centralizes the custom Pioneer DDJ-T1 mapping project for Traktor Pro 3.5 on macOS, with no track preparation. The project focuses on live loop editing, beatjumps, Mixer FX and LEDs, and Flux Reverse; FX presets and a Novation Launchpad Mini are planned for later.
+This repository centralizes the custom Pioneer DDJ-T1 mapping project for Traktor Pro 3.5 on macOS, with no track preparation. Live loop editing, beatjumps, Mixer FX, LED feedback and Flux Reverse are built and rig-tested; the FX preset layer is the area currently under construction, and a Novation Launchpad Mini is planned for later.
 
 ## Folders
 

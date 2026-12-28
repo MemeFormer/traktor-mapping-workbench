@@ -1,6 +1,10 @@
-# Native coverage audit — ddj_t1_custom_loopIN-OUT_backANDfor_Beatjump_ABCD-4DeckFXwith_shift_V12_leftSingle_rightGroup_EXPERIMENTAL.tsi
+# Native coverage audit — ddj_t1_custom_loopIN-OUT_backANDfor_Beatjump_ABCD-4DeckFXwith_shift_V22_storePreset_EXPERIMENTAL.tsi
 
-Device: `Pioneer.DDJ-T1` (1.2.8 Dev, rev 116), 382 rows, 137 control definitions
+> Regenerated 2026-12-26 from V22 (the current candidate). The counts below — 137 controls,
+> 137 with In rows, 44 with Out rows, 93 without — were identical when first measured on V12,
+> so the finding holds regardless of which FX version is loaded.
+
+Device: `Pioneer.DDJ-T1` (1.2.8 Dev, rev 116), 421 rows, 137 control definitions
 
 ## Summary
 
@@ -88,12 +92,12 @@ _None._
 | `Mixer.X Fader` | 1 |
 | `FX1.Mode` | 2 |
 | `FX2.Mode` | 1 |
-| `FX1.Select 1` | 1 |
-| `FX2.Select 1` | 4 |
-| `FX1.Select 2` | 1 |
-| `FX2.Select 2` | 2 |
-| `FX1.Select 3` | 1 |
-| `FX2.Select 3` | 2 |
+| `FX1.Select 1` | 3 |
+| `FX2.Select 1` | 3 |
+| `FX1.Select 2` | 3 |
+| `FX2.Select 2` | 3 |
+| `FX1.Select 3` | 3 |
+| `FX2.Select 3` | 3 |
 | `FX1.Dry/Wet` | 2 |
 | `FX2.Dry/Wet` | 2 |
 | `FX1.Parameter 1` | 2 |
