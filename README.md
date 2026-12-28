@@ -8,7 +8,10 @@ This repository centralizes the custom Pioneer DDJ-T1 mapping project for Trakto
 - `mappings/current/` — latest tested and exported working `.tsi`.
 - `mappings/archive/` — older milestone exports.
 - `reference/` — curated reference PDF and stock Controller Manager screenshots; read-only.
-- `scripts/` — optional read-only `.tsi` inspection scripts.
+- `scripts/` — `.tsi` reader (`tsi_inspect.py`, `tsi_dump.py`, `tsi_coverage.py`) and **writer**
+  (`tsi_write.py`), plus command/effect tables. The format is documented in
+  `reference/RESEARCH_2026-12-25_tsi_tooling.md`, so mapping edits can be scripted instead of
+  clicked. Scripts write to **new** filenames only; never touch `mappings/stock/` or `reference/`.
 
 ## Importing and exporting
 

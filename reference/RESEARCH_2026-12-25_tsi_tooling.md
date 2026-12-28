@@ -102,6 +102,32 @@ Verified from the dumps (matches HANDOFF.md exactly):
 - 137 native controls total; the complete mappable tree matches
   SYSTEM_INSTRUCTIONS.md.
 
+## 5b. The writer: scriptable editing (added 2026-12-26)
+
+Section 5 describes the read-only parser. It was later extended into a full **writer**
+(`scripts/tsi_write.py`), which is what makes this repository's mapping work possible without
+clicking through Controller Manager one row at a time.
+
+What made it feasible: the TSI is XML with base64 blobs, and the blobs are simple
+big-endian, count-prefixed frames (`DCDT` control definitions, `CMAD` mapping settings,
+`DCBM` MIDI bindings). Once the frame layout was known, editing became ordinary data
+manipulation — change a float-encoded enum, retarget a binding, clone a row.
+
+The writer supports: remove a binding, unbind a binding (leaves the row as `n.a.` = Traktor's
+`Reset`), set a modifier condition, set an enum/`SetValueTo` value from its raw bits, set a
+comment, and clone a row (new binding ID + new `CMAI` id at offset 8 + rewritten `CMAD` +
+appended `DCBM` entry). Every write is verified by re-parsing: frame tiling, row count, bound
+count, binding uniqueness, and the file order of the rows that matter.
+
+Why this is the real unlock: a mapping change is now a **diffable commit** with a commit message
+that explains intent, instead of 400 rows of `Add In…` in a 900 px dialog. Twenty mapping versions
+were produced this way in one session. Practical consequences:
+
+* `DCDT.ControlId` and `DCBM.BindingId` are independent namespaces, which is what makes cloning safe.
+* Enum values are **float bit patterns**, so `Group = 0` and `Single = 1` are `0x00000000` and
+  the denormal `1.4e-45` — writing an integer here silently produces nonsense.
+* Generated files always get a new filename and stay experimental until imported and rig-tested.
+
 ## 6. Options going forward
 
 | Option | What | Risk / cost | Verdict |
