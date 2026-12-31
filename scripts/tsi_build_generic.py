@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build an EXPERIMENTAL Generic MIDI (Launchpad) .tsi from a row table.
 
-!! SUPERSEDED ROW TABLE (2026-12-31, second pass). The ROWS below use the full-size Launchpad MK2
-!! grid (notes 11-88) and the wrong Single order for pad 11, and they use Toggle for effect pads.
-!! The Launchpad Mini MK2 is bi-colour with the legacy X-Y grid (Key = 16*Row + Column, origin
-!! top-left). Do not build from ROWS until the grid is confirmed on the rig and the rows are rewritten.
+CURRENT ROW TABLE (2026-12-31): Launchpad Mini, legacy X-Y grid confirmed by the user's Learn test
+(Key = 16*row + col, origin top-left, channel 1). Layout = Single+Group: FX3 Single on row 1,
+FX4 Group slots on rows 2-4 (column 1), deck routing on rows 2-3 (columns 5-8). Effect pads are Hold.
+Rows built from the user's layout answers. Untested: only the rig verifies.
 
 Why this exists: scripts/tsi_write.py only edits rows inside an existing device.
 A Launchpad is a *Generic MIDI* device (DeviceType 4), so its DDCB rows
@@ -42,7 +42,7 @@ from tsi_dump import cmd_name  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_STOCK = REPO / 'mappings/stock/ddj-t1_mapping_backup.tsi'
 DEFAULT_TEMPLATE = Path('/tmp/pio.tsi')
-DEFAULT_PORT = 'Launchpad Mini MK2'  # UNVERIFIED: set to the exact name Traktor shows
+DEFAULT_PORT = 'Launchpad Mini (Launchpad Mini)'  # verified on the rig (user Learn test, 2026-12-31)
 
 # Traktor FX-unit targets (cmdr MappingTargetDeck; stock FX2 rows confirm FX2 = 1).
 TGT_FX1, TGT_FX2, TGT_FX3, TGT_FX4 = 0, 1, 2, 3
@@ -64,6 +64,8 @@ CMD = {
     'unit_on': (369, 'Unit On (FX Unit)'),
     'btn1': (370, 'Button 1'),
     'btn2': (371, 'Button 2'),
+    'btn3': (372, 'Button 3'),
+    'eff3': (364, 'Effect 3 Selector'),
     'store': (326, 'FX Store Preset'),
     'fx3_on': (338, 'FX Unit 3 On'),
     'fx4_on': (339, 'FX Unit 4 On'),
@@ -78,19 +80,31 @@ PITCH = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 def traktor_note(n):
     return f'Ch01.Note.{PITCH[n % 12]}{n // 12 - 1}'
 
-# ---- the 4x4 proof-of-concept row table -----------------------------------
-# SUPERSEDED: see the banner in the module docstring. Kept only as a record of the first build.
-# Session notes (Launchpad MK2 layout, channel 1): row r (1 bottom..8 top),
-# column c (1..8) -> note 10*r + c. Pads 41-44 are deliberately unassigned.
-# Placeholder effect picks/values (user retunes): Traktor 3 positional indices.
-EFF_SINGLE = 7    # Beatmasher 2      (FX3, Single)
-EFF_SLOT1 = 6     # Gater             (FX4 Group slot 1)
-EFF_SLOT2 = 29    # Tape Delay        (FX4 Group slot 2)
-EFF_SLOT3 = 12    # Filter:92 LFO     (FX4 Group slot 3)
-PLACEHOLDER = 0.5  # Dry/Wet and Knob 1-3 start value (float)
+# ---- legacy X-Y 4x4 PoC: Single (FX3) + Group (FX4) ---------------------------
+# Grid: note = 16*(row-1) + (col-1), rows and columns counted from 1 at the top-left.
+# Confirmed on the rig 2026-12-31 (user Learn test): row 1 col 1 = note 0, row 1 col 8 = note 7,
+# row 8 col 1 = note 112. Only rows 1-4 and columns 1-8 are used here.
+def note_at(row, col):
+    assert 1 <= row <= 8 and 1 <= col <= 8, (row, col)
+    return 16 * (row - 1) + (col - 1)
+
+# Effect indices: positional table (scripts/traktor_effects.json "single"). Confirmed against the
+# user's own Audio.FX.Selection order (tsi_settings.py).
+EFF_TURNTABLE = 19   # Turntable FX  (FX3 Single, row 1 col 1; user's example)
+EFF_ICEVERB = 20     # Iceverb       (FX3 Single, row 1 col 2; user's example; FRZ NOT yet mapped)
+EFF_BEATMASHER = 7   # Beatmasher 2  (FX3 Single, row 1 col 3; user's example; Rev NOT yet mapped)
+EFF_GATER = 6        # Gater         (FX3 Single, row 1 col 4; user's example)
+# FX4 Group slot effects: PLACEHOLDERS (the user has not chosen these yet).
+EFF_GROUP_1 = 6      # Gater         (placeholder)
+EFF_GROUP_2 = 29     # Tape Delay    (placeholder)
+EFF_GROUP_3 = 12     # Filter:92 LFO (placeholder)
+PLACEHOLDER = 0.5    # Dry/Wet and Knob 1-3 start value (placeholder, user sets on rig)
 
 def preset_rows(pad, unit_tgt, mode_raw, eff_cmd, eff_raw, btn_cmd, label):
-    """One trigger pad = the 'exact sound' recipe, top-down, FX Store Preset last."""
+    """One Hold pad = the 'exact sound' recipe, top-down, FX Store Preset last.
+
+    Single pads (btn_cmd None): Unit On as HOLD.  Group pads: Button N as HOLD.
+    """
     rows = [
         (pad, CMD['mode'], DIRECT, unit_tgt, mode_raw, f'{label} mode'),
         (pad, eff_cmd, DIRECT, unit_tgt, eff_raw, f'{label} effect index {eff_raw}'),
@@ -99,38 +113,37 @@ def preset_rows(pad, unit_tgt, mode_raw, eff_cmd, eff_raw, btn_cmd, label):
         (pad, CMD['knob2'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} knob2 {PLACEHOLDER}'),
         (pad, CMD['knob3'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} knob3 {PLACEHOLDER}'),
     ]
-    if btn_cmd is None:  # Single: Unit On
-        rows.append((pad, CMD['unit_on'], TOGGLE, unit_tgt, None, f'{label} unit on'))
-    else:                # Group: Button N
-        rows.append((pad, btn_cmd, TOGGLE, unit_tgt, None, f'{label} group slot on'))
+    if btn_cmd is None:  # Single: Unit On, held
+        rows.append((pad, CMD['unit_on'], HOLD, unit_tgt, None, f'{label} unit on (hold)'))
+    else:                # Group: Button N, held
+        rows.append((pad, btn_cmd, HOLD, unit_tgt, None, f'{label} group slot on (hold)'))
     rows.append((pad, CMD['store'], TRIGGER, unit_tgt, None, f'{label} FX STORE PRESET (last)'))
     return rows
 
 ROWS = []
-# Row 1 (notes 11-14): the four effect slots.
-ROWS += preset_rows(11, TGT_FX3, 1, CMD['eff1'], EFF_SINGLE, None,
-                    'pad11 FX3 SINGLE')
-ROWS += preset_rows(12, TGT_FX4, 0, CMD['eff1'], EFF_SLOT1, CMD['btn1'],
-                    'pad12 FX4 GROUP slot1')
-ROWS += preset_rows(13, TGT_FX4, 0, CMD['eff2'], EFF_SLOT2, CMD['btn2'],
-                    'pad13 FX4 GROUP slot2')
-ROWS += [
-    (14, CMD['mode'], DIRECT, TGT_FX4, 0, 'pad14 FX4 GROUP mode'),
-    (14, (364, 'Effect 3 Selector'), DIRECT, TGT_FX4, EFF_SLOT3,
-     'pad14 FX4 GROUP slot3 effect'),
-    (14, CMD['drywet'], DIRECT, TGT_FX4, PLACEHOLDER, 'pad14 FX4 dry/wet'),
-    (14, CMD['knob1'], DIRECT, TGT_FX4, PLACEHOLDER, 'pad14 FX4 knob1'),
-    (14, CMD['knob2'], DIRECT, TGT_FX4, PLACEHOLDER, 'pad14 FX4 knob2'),
-    (14, CMD['knob3'], DIRECT, TGT_FX4, PLACEHOLDER, 'pad14 FX4 knob3'),
-    (14, (372, 'Button 3'), TOGGLE, TGT_FX4, None, 'pad14 FX4 group slot3 on'),
-    (14, CMD['store'], TRIGGER, TGT_FX4, None, 'pad14 FX4 FX STORE PRESET (last)'),
-]
-# Row 2 (notes 21-24): FX3 routing to decks A, C, B, D.
-for pad, deck, lab in [(21, DECK_A, 'A'), (22, DECK_C, 'C'), (23, DECK_B, 'B'), (24, DECK_D, 'D')]:
-    ROWS.append((pad, CMD['fx3_on'], TOGGLE, deck, None, f'FX3 routing to deck {lab}'))
-# Row 3 (notes 31-34): FX4 routing to decks A, C, B, D.
-for pad, deck, lab in [(31, DECK_A, 'A'), (32, DECK_C, 'C'), (33, DECK_B, 'B'), (34, DECK_D, 'D')]:
-    ROWS.append((pad, CMD['fx4_on'], TOGGLE, deck, None, f'FX4 routing to deck {lab}'))
+# Row 1, columns 1-4: FX3 Single, four different effects. Each pad sets the mode, the effect,
+# the placeholder values, and holds Unit On, then stores the preset last.
+ROWS += preset_rows(note_at(1, 1), TGT_FX3, 1, CMD['eff1'], EFF_TURNTABLE, None, 'r1c1 FX3 SINGLE Turntable FX')
+ROWS += preset_rows(note_at(1, 2), TGT_FX3, 1, CMD['eff1'], EFF_ICEVERB, None, 'r1c2 FX3 SINGLE Iceverb')
+ROWS += preset_rows(note_at(1, 3), TGT_FX3, 1, CMD['eff1'], EFF_BEATMASHER, None, 'r1c3 FX3 SINGLE Beatmasher 2')
+ROWS += preset_rows(note_at(1, 4), TGT_FX3, 1, CMD['eff1'], EFF_GATER, None, 'r1c4 FX3 SINGLE Gater')
+# Rows 2-4, column 1: FX4 Group slots 1-3 (stackable), each a held Button 1-3.
+ROWS += preset_rows(note_at(2, 1), TGT_FX4, 0, CMD['eff1'], EFF_GROUP_1, CMD['btn1'], 'r2c1 FX4 GROUP slot1 (placeholder)')
+ROWS += preset_rows(note_at(3, 1), TGT_FX4, 0, CMD['eff2'], EFF_GROUP_2, CMD['btn2'], 'r3c1 FX4 GROUP slot2 (placeholder)')
+ROWS += preset_rows(note_at(4, 1), TGT_FX4, 0, CMD['eff3'], EFF_GROUP_3, CMD['btn3'], 'r4c1 FX4 GROUP slot3 (placeholder)')
+# Row 2, columns 5-8: FX3 routing to decks A, C, B, D (toggle).
+for col, deck, lab in [(5, DECK_A, 'A'), (6, DECK_C, 'C'), (7, DECK_B, 'B'), (8, DECK_D, 'D')]:
+    ROWS.append((note_at(2, col), CMD['fx3_on'], TOGGLE, deck, None, f'r2c{col} FX3 routing to deck {lab}'))
+# Row 3, columns 5-8: FX4 routing to decks A, C, B, D (toggle).
+for col, deck, lab in [(5, DECK_A, 'A'), (6, DECK_C, 'C'), (7, DECK_B, 'B'), (8, DECK_D, 'D')]:
+    ROWS.append((note_at(3, col), CMD['fx4_on'], TOGGLE, deck, None, f'r3c{col} FX4 routing to deck {lab}'))
+# Row 4, columns 5-8 and rows 5-8: unassigned in this PoC.
+
+# Self-check: no note is used twice, and every note lies on the legacy grid.
+_notes = [r[0] for r in ROWS]
+_pads = sorted(set(_notes))
+assert len(_pads) == len(set(_notes))
+assert all(0 <= n <= 119 and (n % 16) <= 7 for n in _pads), 'notes must sit in the 8x8 legacy grid'
 
 
 def build_cmai(binding_id, note, cmd, mode, target, value, comment, cmad_template):
@@ -218,7 +231,7 @@ def build(stock, template, out, port):
     assert len(entries) == 1, 'expected one DeviceIO.Config.Controller entry'
     entry, stock_diom = entries[0]
     dioi = [p for f, p in split_frames(stock_diom) if f == 'DIOI'][0]
-    new_devi = build_device(gen, port, 'Launchpad Mini MK2 4x4 PoC - EXPERIMENTAL (generated, untested on rig)')
+    new_devi = build_device(gen, port, 'Launchpad Mini legacy X-Y 4x4 PoC Single+Group - EXPERIMENTAL (generated, untested on rig)')
     devs_payload = struct.pack('>I', 1) + write_frame('DEVI', new_devi)
     new_diom = write_frame('DIOI', dioi) + write_frame('DEVS', devs_payload)
     out.parent.mkdir(parents=True, exist_ok=True)

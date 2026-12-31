@@ -429,6 +429,22 @@ The FX Unit Target question stays open until the rig check.
   the effect, and releasing A then sends Unit On 0, which also kills B. Needs a decision before the build.
 - Layout of routing pads (FX3 A/C/B/D and FX4 A/C/B/D) is unplaced now that Rows 2–4 are FX4 slots.
 
+**BUILD (2026-12-31): legacy X-Y Single+Group 4×4 PoC, EXPERIMENTAL, untested.**
+- File: `mappings/current/launchpad_mini_legacy_xy_4x4_singleGroup_EXPERIMENTAL.tsi`. 64 mappings. Port `Launchpad Mini (Launchpad Mini)`.
+- Row dump: `reference/dumps/launchpad_legacy_xy_4x4_singleGroup_EXPERIMENTAL_rows.md`.
+- Layout (1-based row/col, note = 16×(row−1)+(col−1)): row 1 cols 1–4 = FX3 Single pads (Turntable FX 19, Iceverb 20,
+  Beatmasher 2 7, Gater 6), each Hold Unit On; row 2 col 1 / row 3 col 1 / row 4 col 1 = FX4 Group slots 1–3 (placeholders
+  Gater 6, Tape Delay 29, Filter:92 LFO 12), each Hold Button 1–3; row 2 cols 5–8 = FX3 routing A/C/B/D (Toggle); row 3
+  cols 5–8 = FX4 routing A/C/B/D (Toggle). Row 4 cols 5–8 and rows 5–8 unassigned.
+- Placement of routing pads on rows 2–3 is my choice; the user's answer said only "columns 5–8 of rows 2–4".
+- Targets: FX3 = 2, FX4 = 3 (from the real-row evidence above). Still needs the rig test.
+- Placeholders: Dry/Wet and Knob 1–3 = 0.5. Iceverb FRZ and Beatmasher 2 Rev are NOT mapped (user chose placeholders).
+- Hold on the four Single pads: the shared-unit release risk is accepted for this test (user decision).
+- Hold release safety row: not added. It applies only to a SHIFT modifier, and this device has none.
+- DDCI/DDCO kept whole (4,113 / 4,112). The slow-Preferences trim is NOT applied (untested).
+- Template fixture `/tmp/pio.tsi` was re-fetched from cmdr (GPL-3.0). The generated .tsi embeds its control list. Licence review still open.
+- The earlier `launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` is superseded. Do not test it.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
