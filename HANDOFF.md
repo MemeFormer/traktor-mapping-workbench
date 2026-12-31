@@ -397,6 +397,19 @@ Consequences for the rebuild (not yet built):
   - Open for both: FX3 shares a panel with FX1 (DDJ-T1). Check whether setting FX3 to Group changes FX1 behaviour.
 - **Panel mode for the rebuild:** the user chose 4 FX Units, so this path is settled. The cramped mini-panel is accepted.
 
+**CONFIRMED on the rig (user Learn test, 2026-12-31):** Launchpad Mini (not full MK2) uses the legacy X-Y grid.
+- In/Out port: `Launchpad Mini (Launchpad Mini)`.
+- Origin top-left. Key = 16×Row + Column, channel 1.
+- Top-left (0,0) = note 0 (C-1, inferred from G-1). Top-right (0,7) = note 7 (G-1, verified). Bottom-left (7,0) = note 112
+  (E8, verified). Scene column A..H = notes 8 … 120 (G#-1 … C9, verified). Top round row = CC 104–111 (verified).
+- LEDs: legacy bi-colour (green/yellow/orange/red). Not RGB.
+- Note names above checked against the repo convention (note 0 = C-1): all match.
+- The build's note grid (`10r+c`) is WRONG for this device. Use `16r+c`.
+
+**FX target evidence from JWiLL (read-only, not a rig result):** all 4-deck FX rows use targets 0–3 (plus -1). No row
+uses 4–7. The FX On rows' targets look like deck routing, not unit IDs, so this does not settle the unit numbering.
+The FX Unit Target question stays open until the rig check.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
