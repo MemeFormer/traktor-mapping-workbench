@@ -410,6 +410,25 @@ Consequences for the rebuild (not yet built):
 uses 4–7. The FX On rows' targets look like deck routing, not unit IDs, so this does not settle the unit numbering.
 The FX Unit Target question stays open until the rig check.
 
+**DECISION (user, 2026-12-31): Single+Group.**
+- FX3 = Single: 4 different Single effects on Row 1 (user's examples: Turntable FX, Iceverb with FRZ, Beatmasher 2 with
+  Rev, Gater). Purpose: test Single swapping and parameters on press 1.
+- FX4 = Group: 3 fixed stackable slots on Rows 2–4.
+- User will uncheck "Restore parameters when switching FX" before testing.
+- Effect parameter names (FRZ, Rev) are the user's words, not yet mapped to Traktor controls. Do not invent them.
+
+**FX Unit Target numbering: RESOLVED to 0–3 (from real rows, 2026-12-31):**
+- `scripts/tsi_inspect.py` read the factory backup and V07–V16 DDJ-T1 files. FX Unit Mode and Effect Selector rows use
+  targets 0 and 1 for FX1 and FX2 (for example `FX Unit Mode {0: 13, 1: 2}`).
+- So the convention is 0-based unit index: FX3 = 2, FX4 = 3. Targets 4–7 appear in no real row. `tsi_dump.py`'s 4–7 note is wrong.
+- Caveat: 2 and 3 have not appeared in any real file yet, so the first rig test on FX3/FX4 is the proof.
+- `FX1 On` / `FX2 On` targets 0–3 are deck routing (A–D), not unit IDs.
+
+**Open design conflict for the Single+Group build (not yet resolved):**
+- On one shared Single unit, a Hold `Unit On` release turns the unit off. If Pad A is held and Pad B is pressed, B takes
+  the effect, and releasing A then sends Unit On 0, which also kills B. Needs a decision before the build.
+- Layout of routing pads (FX3 A/C/B/D and FX4 A/C/B/D) is unplaced now that Rows 2–4 are FX4 slots.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
