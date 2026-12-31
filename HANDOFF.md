@@ -375,6 +375,28 @@ Consequences for the rebuild (not yet built):
 - Grid is still open: the Learn test decides legacy `112`/`7` vs MK2 `11`/`88`. The 40-row file is stale (Toggle, `11–88`).
 - Still unanswered: FX4 Single in the user's Preferences (decision was Group); "Restore parameters" is ON (repo says off).
 
+**Corrections and measurements (2026-12-31, fourth pass):**
+
+- **Settings export vs "2 FX Units":** the export does **not** show 2 FX Units. `Status.4 FX Units = 1` (4 FX Units on),
+  matching the screenshot. The FX-panel values are still FX1 Single, FX2 Group, FX3 Single, FX4 Single, and restore-on-switch is ON.
+  The export matches what is on screen, so it needs no re-export.
+- **Controller table size (measured):** the built 40-row file's device has DDCI (control list) 4,113 entries (228,402 bytes)
+  and DDCO (outputs) 4,112 entries (228,324 bytes), about 456 KB combined. Each JWiLL Generic device has DDCI 4,112 and
+  DDCO 4,112 at 228,324 bytes each. The earlier "466 KB" was close, but it was not measured at the time.
+- **Slow Preferences cause:** a hypothesis, not confirmed. Its claim that Traktor parses DDCI/DDCO on each Preferences open
+  has no source. Trimming DDCI/DDCO to the Launchpad's notes is untested. Learn may depend on the full list (unknown).
+  Rig test needed; no build change until then.
+- **Architecture options (recommendation, not a decision):**
+  - Group+Group (FX3 Group, FX4 Group): 6 slots (3 per unit). No mode switching at press time, so the mode-change
+    snapshot issue does not arise for the mode. Each slot is its own Button 1–3 (370–372), so Hold per slot can stack
+    without a counter: 3 holds per unit, each an independent effect instance. Whether Group slots run together is UNVERIFIED.
+  - Single+Group (current: FX3 Single, FX4 Group): 4 slots, but FX3 needs `Mode` plus `Unit On`; the repo's Single recipe
+    (mode and effect on one press) is the one exposed to the preset snapshot. It can stack only via counters.
+  - Open blocker for both: FX Unit Target numbering (0–3 vs 4–7) is still unresolved. The build's TGT_FX3/TGT_FX4 values
+    are an assumption.
+  - Open for both: FX3 shares a panel with FX1 (DDJ-T1). Check whether setting FX3 to Group changes FX1 behaviour.
+- **Panel mode for the rebuild:** the user chose 4 FX Units, so this path is settled. The cramped mini-panel is accepted.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
