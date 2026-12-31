@@ -348,3 +348,47 @@ Current: **R-001 … R-007**, counters S3 = 3, S2 = 4.
 | — | reading three tutorials + a forum thread | **the real cause: preset applied after the press; fix = `FX Store Preset` + preference off** |
 | V21 | both-sides fix, sparse values → positional | superseded by V22 |
 | V22 | `mode SINGLE → effect → FX STORE PRESET` | **untested, next** |
+
+---
+
+## 12. New workstream 2026-12-31: Launchpad Mini instant-gratification FX
+
+Added this session; full detail in
+[`reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md`](reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md).
+This does **not** change §0–§11: the DDJ-T1 FX layer and the V22 test are still the active line.
+
+**The idea:** a Novation Launchpad Mini beside the DDJ-T1 as a one-press = fully dialled-in effect
+controller, routed to **FX3 / FX4** so **FX1 (Single)** and **FX2 (Group)** stay untouched.
+
+**What the references are (verified this session):**
+
+- DJTT **2972** *"How to InstantGrat Template"* (flashflooder, 2014) — 1-deck, 16-button, fully
+  commented; the cleanest recipe and the simultaneous-hold modifier trick. Traktor 2 era.
+- DJTT **800** *"LAUNCHPAD FIGHTER 4"* (JWiLL, 2012) and **4449** *"JWiLL Launchpad Fighter
+  (Rick Manz Edit) 2.2"* (2015) — 4-deck Launchpad mappings; `4449` is the source of the user's
+  `JWLPF_TL.tsi`. **`4449` is a Launchpad/Launchpad Mini/Launchpad S mapping, not a VCI-400 map.**
+- DJTT article *"How To Create Instant Gratification-Style Effects…"* (2014-07-14) — the 7-command
+  recipe: mode → effect → Dry/Wet → Knob 1/2/3 → Unit On/`Button 1/2/3` → **`FX Store Preset`**.
+
+**Hard facts and one correction:**
+
+- The 2014 template needs **4 FX units** (1 Single + 3 Group). We have only FX3/FX4, so a 1:1 port
+  is impossible — a smaller structure must be chosen (research doc §5).
+- Launchpad Mini **MK2** (sticker 09/2018) uses the **MK2 protocol**: Session grid = notes
+  **11–88** (`+10` per row), right column 19/29/…/89, top row CC 104–111, channel 1, 128-colour
+  velocity palette, flash = ch2 / pulse = ch3. MK1/Launchpad S/Mini MK1 use **0–7 / 16–23 / …**.
+  The relayed claim that MK2 uses `0x00–0x07` and MK3 uses `11–88` is **backwards** — JWiLL's mapping
+  is **MK1-layout**, which is why DJTT comments report it failing on an MK2. Pad notes must be
+  remapped, not trusted.
+- `FX3`/`FX4` exist only with **Preferences → Effects → FX Unit Routing → 4 FX Units**. Commands
+  `338 FX Unit 3 On` / `339 FX Unit 4 On` are present; targets `6`/`7` in the dump.
+- A straight port fails on the §4 mechanism: every preset press must end with **`FX Store Preset`**
+  and `Restore parameters when switching FX` must be **unchecked**.
+
+**Blocked on (user, Mac):** upload `JWLPF_TL.tsi`; read the exact model name on the back label;
+run the 2-pad `Learn` test (expect `B-1`/11 and `E6`/88 on a MK2); confirm the 4-FX-Units switch,
+the FX3/FX4 modes, and the first-build scope.
+
+**Tooling gap:** the Launchpad is a **Generic MIDI** device; `tsi_write.py` only edits existing
+devices. Next script: `scripts/tsi_build_generic.py` (DCDT/DCBM/CMAI synthesis, format facts in
+research doc §4; Pioneer's factory TSI from the cmdr test suite is the verified template).
