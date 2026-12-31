@@ -406,8 +406,8 @@ so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12
   is always restricted to the mapping it is part of … Each mapping can have up to eight Modifiers (M1 to M8)."*
   So each device has its **own** M1–M8. The DDJ-T1 file's M1–M6 do **not** limit the Launchpad device. My earlier
   "global across devices" claim was wrong. Confirmed by the manual text, not yet on the rig.
-  Evidence in the repo: `JWLPF_2_2_TL.tsi` holds four Generic devices (CL, CR, TL, TR). Devices 3 and 4 (the TL and TR
-  sets) each read and write M1–M8. The two files are the same size but not byte-identical.
+  Evidence in the repo: `JWLPF_2_2_TL.tsi` holds four Generic devices (CL, CR, TL, TR). Devices 3 and 4 (comments `JWLPF_2.2_TL` and
+  `JWLPF_2.2_TR`) each read and write M1–M8. The two files are the same size but not byte-identical.
 - FX-unit targets are `0`–`3` (FX1–FX4), not `4`–`7` (cmdr `MappingTargetDeck`; stock FX2 = 1).
 
 **Stacking decision (user, 2026-12-31): BOTH**, now possible. One mapping = 8 modifiers, so each stacked FX group
@@ -423,8 +423,9 @@ can have its own counter (the user's "4 rates per FX" idea). Counters must not b
    stacking counter on Modifier #8 ("Both" decision). `scripts/tsi_build_generic.py` `ROWS` are superseded until then.
 
 **Unverified claims to test, not assume:** (a) duplicated imports of one device: whether their modifiers share state;
-(b) a possible slow Preferences cause: the generated Generic MIDI device embeds the full 4113-entry control list
-(about 466 KB), so each copy adds weight. The user recalls a slow Preferences experience from an earlier multi-import
+(b) a possible slow Preferences cause: each Generic MIDI device in JWiLL's file embeds 4,112 control entries (DCDT),
+and the whole 4-device file is 2.8 MB. The built 40-row file is 622,788 bytes. I have not measured the per-device share of
+the bytes, so the cost is unquantified. The user recalls a slow Preferences experience from an earlier multi-import
 setup; the repo has no record of it.
 
 **Tooling gaps:** `scripts/tsi_dump.py` labels FX targets `4`–`7` as FX Unit 1–4 (wrong; should be `0`–`3`).
