@@ -145,7 +145,7 @@ Commands already in `scripts/traktor_commands.json` `(repo)`:
 | 2301 | `FX Unit Mode Selector` | Single/Group |
 | **326** | **`FX Store Preset`** | the Traktor 2.5+ workaround |
 
-`Target` values in the dump: `4`=FX Unit 1, `5`=FX Unit 2, **`6`=FX Unit 3, `7`=FX Unit 4** `(repo)`.
+`Target` values for FX rows: **`0`=FX Unit 1, `1`=FX Unit 2, `2`=FX Unit 3, `3`=FX Unit 4** `(cmdr MappingTargetDeck; stock FX2 rows = 1)`. The repo's `tsi_dump.py` labels `4`–`7` as FX Units; that is wrong (tooling gap). FX3 = 2 and FX4 = 3 are source-backed, not rig-tested.
 
 **Trade-off to confirm:** switching to 4 FX Units changes the Global Section (the panel toggles
 between 1/3 and 2/4). The DDJ-T1's `FX1`/`FX2` controls are addressed by name, so they should keep
@@ -253,7 +253,7 @@ Recommendation: **1**, with 2 as the fallback if Traktor rejects a synthesised f
 
 ---
 
-## 5. Proposed architecture (needs the user's confirmation)
+## 5. Proposed architecture (DECIDED 2026-12-31: option B, FX3 Single + FX4 Group; 4×4 PoC)
 
 **Hard constraint:** the 2014 template needs 4 FX units (1 Single + 3 Group). We have only **FX3
 and FX4**. A 1:1 port is therefore impossible; we choose a smaller structure.
@@ -264,7 +264,9 @@ and FX4**. A 1:1 port is therefore impossible; we choose a smaller structure.
 | B | Single | Group | 4 | one "showpiece" single + a 3-slot group |
 | C | Single | Single | 2 | too few for 16 pads |
 
-**Recommended first build (proof of concept, smallest coherent group):**
+**Decided and built (2026-12-31):** the user chose **Option B** (FX3 = Single, FX4 = Group; 4 slots). Built as `mappings/current/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` (see HANDOFF §12). The text below is the original proposal, kept for the record; where it says Option A it is superseded.
+
+**Original recommended first build (proof of concept, smallest coherent group):**
 
 - Enable **4 FX Units**; leave FX1/FX2 rows completely untouched.
 - **FX3 = Group, FX4 = Group** (Option A).
@@ -283,11 +285,11 @@ rig-confirmed.
 
 ---
 
-## 6. Open decisions (asked in the reply)
+## 6. Decisions (resolved 2026-12-31)
 
 1. **4 FX Units** — confirm the switch is acceptable given the Global Section change.
-2. **FX3 / FX4 mode** — Option A (Group + Group) or B?
-3. **Scope of the first build** — 4×4 proof of concept on the left half first, or straight to 4 decks?
+2. **FX3 / FX4 mode** — RESOLVED: B (FX3 Single, FX4 Group).
+3. **Scope of the first build** — RESOLVED: 4×4 proof of concept first.
 4. **Effect picks** — placeholders are ours to choose; the user retunes.
 
 ## 7. Next actions
@@ -302,6 +304,5 @@ rig-confirmed.
 
 4. On upload: `scripts/tsi_inspect.py` + `tsi_dump.py` on `JWLPF_TL.tsi`; extract the pad notes,
    LED velocities and the exact effect/parameter values; diff against §2.2.
-5. Write `scripts/tsi_build_generic.py` (synthesise the Generic MIDI device) once §6 is settled.
-6. Produce the first experimental `.tsi` under `mappings/current/` with a new filename and
-   `_EXPERIMENTAL` suffix; verify by re-parsing.
+5. DONE: `scripts/tsi_build_generic.py` synthesises the Generic MIDI device (§6 settled).
+6. DONE: first experimental `.tsi` = `mappings/current/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi`, re-parsed (40 rows, one Generic MIDI device). Still needs the rig tests in HANDOFF §12.
