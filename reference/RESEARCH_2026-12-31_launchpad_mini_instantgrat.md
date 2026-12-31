@@ -1,5 +1,11 @@
 # Research: Launchpad Mini instant-gratification FX for Traktor 3.5 (2026-12-31)
 
+> **Second pass, 2026-12-31 (user correction, checked against sources):** the Launchpad Mini MK2 is
+> **bi-colour** (green/yellow/orange/red), not RGB, and uses the **legacy X-Y grid** (origin top-left,
+> Key = 16 × Row + Column). The earlier §2 (RGB, notes 11–88) was **wrong**: it came from the full-size
+> Launchpad MK2 manual. Pad 11 also skipped the GROUP step of the Single recipe. The built
+> `launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` is **superseded: do not load or test it**. See §2, §3.4, §3.5, §5.
+
 New workstream: add a **Novation Launchpad Mini** beside the DDJ-T1 as an instant-gratification
 ("one press = a fully dialled-in effect") controller, routed to **FX3 / FX4** so the DDJ-T1 keeps
 **FX1 (Single)** and **FX2 (Group)** untouched.
@@ -48,76 +54,74 @@ structural fact that decides our adaptation: we only have **two** spare units (F
 
 ---
 
-## 2. Launchpad Mini MK2 — verified MIDI facts
+## 2. Launchpad Mini MK2: MIDI facts (corrected second pass, 2026-12-31)
 
-### 2.1 Which model it is
+### 2.1 Hardware
 
-- Sticker **09/2018** on the back `(user)`. Launchpad Mini MK2 is the 2015 model; Mini MK3 arrived
-  late 2020. A 2018 date is consistent with **MK2**.
-- **One look to settle it:** the back label / boot screen names the exact model ("Launchpad Mini
-  MK2" vs "Launchpad Mini"). MK1 has **bi-colour red/green** pads (amber = red+green); MK2 has
-  **RGB** pads `(manual)`. The old note "red/green/amber" describes MK1, so the label is the
-  deciding evidence `(hypo)`.
+- Sticker **09/2018** on the back `(user)`. The Mini MK3 is the 2020 RGB model, so this unit is a Mini MK2.
+- **Bi-colour LEDs only:** green, yellow, orange, red. **No RGB** `(support)`. Novation's
+  "Launchpad Comparison" article: *"The Launchpad Mini MK1 and 2 do not have the RGB light system and
+  contain only 4 colours (Green, Yellow, Orange, and Red)."*
+- Corroborated by a Hauptwerk forum report from a Mini MK2 owner: *"It appears that the Mini MK2 in NOT an
+  RGB model ... choose one of the Launchpad MK1 button lamp assignments"* `(forum)`.
+- **Consequence:** the full-size Launchpad MK2 Programmer's Reference (RGB, 128-colour palette, SysEx RGB,
+  notes 11–88) does **not** describe this unit. The old §2.2 table came from that manual and is withdrawn.
 
-### 2.2 Protocol and note layout `(manual)`
+### 2.2 Protocol and note layout
 
-Primary source: **Launchpad MK2 Programmer's Reference Manual v1.03** (Focusrite, FFFA001298-03).
-The Mini MK2 enumerates as *Launchpad MK2* and uses the MK2 RGB/SysEx protocol
-`(forum, community hardware test 2026-10; Launchpad95 device table)`. Novation's own support article
-groups *Launchpad Mini MK1 and MK2* as fixed-note (non-remappable) models `(manual)`.
+Source: Novation's original **Launchpad Programmer's Reference** (copy at `leemans.ch`), X-Y layout = the
+default `(manual)`. It applies to the Launchpad family with bi-colour LEDs, which the user reports as
+matching the Mini MK2.
 
-Three note layouts `(manual)`:
+- Origin = **top-left** button. **Key = 16 × Row + Column**, Row 0 = top, Column 0 = left.
+- Column 8 = the round scene buttons: 8, 24, 40, … 120.
+- Top row of round buttons = **CC 104–111** (68h–6Fh).
+- All messages on **MIDI channel 1**.
+- LED velocity = **16 × Green + Red + 12** (flags 12 = normal, 8 = flash, 0 = double-buffer).
+  Brightness 0–3 per colour. From the manual: 12 off, 13 red low, 15 red full, 28 green low,
+  60 green full, 62 yellow full, 63 amber full, 29 amber low, 11 red flash, 56 green flash.
 
-| Layout | Byte | Purpose | Grid notes |
-|---|---|---|---|
-| Session | `00h` | default grid, `+1` = right, `+10` = up | **11–88** |
-| User 1 (Drum) | `01h` | drum-rack blocks | 36–107 in 4×4 blocks |
-| User 2 | `02h` | same as Session | **11–88** |
-
-- **Session layout uses MIDI channel 1.** User 1 / User 2 use a bootloader-selectable channel
-  (User 1: 6/7/8, User 2: 14/15/16) `(manual)`.
-- **Right column** round buttons: notes **19, 29, 39, 49, 59, 69, 79, 89** (bottom→top).
-- **Top row** round buttons: **CC 104–111**, layout-independent `(manual)`.
-- **LEDs:** note-on velocity = index into a **128-colour palette**, `0` = off; a note-on with
-  velocity 0 or any note-off turns the LED off. Flashing = send on **channel 2**, pulsing =
-  **channel 3**, stop = channel 1. Full RGB is available via SysEx `(manual)`.
-
-**Session grid, top row first (MIDI number : Traktor's DCDT note name):**
+Grid, decimal Key → Traktor name (Traktor `C-1` = note 0, computed by the builder's `traktor_note()`):
 
 ```
-81:A5  82:A#5 83:B5  84:C6  85:C#6 86:D6  87:D#6 88:E6   | 89:F6
-71:B4  72:C5  73:C#5 74:D5  75:D#5 76:E5  77:F5  78:F#5  | 79:G5
-61:C#4 62:D4  63:D#4 64:E4  65:F4  66:F#4 67:G4  68:G#4  | 69:A4
-51:D#3 52:E3  53:F3  54:F#3 55:G3  56:G#3 57:A3  58:A#3  | 59:B3
-41:F2  42:F#2 43:G2  44:G#2 45:A2  46:A#2 47:B2  48:C3   | 49:C#3
-31:G1  32:G#1 33:A1  34:A#1 35:B1  36:C2  37:C#2 38:D2   | 39:D#2
-21:A0  22:A#0 23:B0  24:C1  25:C#1 26:D1  27:D#1 28:E1   | 29:F1
-11:B-1 12:C0  13:C#0 14:D0  15:D#0 16:E0  17:F0  18:F#0  | 19:G0
+row 0: 0 C-1   1 C#-1   2 D-1    3 D#-1   4 E-1    5 F-1    6 F#-1   7 G-1    | scene 8 G#-1
+row 1: 16 E0  17 F0    18 F#0   19 G0    20 G#0   21 A0    22 A#0   23 B0    | scene 24 C1
+row 2: 32 G#1 33 A1    34 A#1   35 B1    36 C2    37 C#2   38 D2    39 D#2   | scene 40 E2
+row 3: 48 C3  49 C#3   50 D3    51 D#3   52 E3    53 F3    54 F#3   55 G3    | scene 56 G#3
+row 4: 64 E4  65 F4    66 F#4   67 G4    68 G#4   69 A4    70 A#4   71 B4    | scene 72 C5
+row 5: 80 G#5 81 A5    82 A#5   83 B5    84 C6    85 C#6   86 D6    87 D#6   | scene 88 E6
+row 6: 96 C7  97 C#7   98 D7    99 D#7   100 E7   101 F7    102 F#7  103 G7    | scene 104 G#7
+row 7: 112 E8 113 F8   114 F#8  115 G8   116 G#8  117 A8    118 A#8  119 B8    | scene 120 C9
+top round buttons: CC 104 … 111
 ```
 
-Traktor's DCDT note naming uses **C-1 = note 0** (so note 60 = `C4`), while Novation's manual
-calls note 60 `C3`. The table above is cross-checked against the manual's figure 5 `(manual)` —
-do not mix the two conventions.
+Corners: top-left `C-1` (0), bottom-left `E8` (112), top-right `G-1` (7), bottom-right `B8` (119).
 
-### 2.3 The correction that matters most
+Note: no Mini-MK2-specific programmer's reference was found. This layout is taken from the original
+Launchpad reference plus the Novation article. It is confirmed only by the rig test in §2.5.
 
-The relayed rule — *"MK1/MK2 use `0x00–0x07` / `0x10–0x17` style notes, MK3 uses `11–88`"* — is
-**backwards** `(manual)`:
+### 2.3 Conflicting evidence (not used for design)
 
-| Model | Grid notes |
-|---|---|
-| Launchpad (2009), Launchpad S, **Mini MK1** | `0–7`, `16–23`, `32–39`, … (start 0, `+16` per row) |
-| Launchpad MK2, **Mini MK2**, Mini MK3 (legacy) | `11–88` (start 11, `+10` per row) |
+- One private GitHub README (`aixier/launchpad-band`, 2026) reports a Mini MK2 enumerating as
+  "Launchpad MK2" (USB PID 0069), using the 11–88 session grid, with RGB SysEx "visually confirmed",
+  while its own RGB line is marked "待验证" (to verify). It contradicts the vendor article and the
+  Hauptwerk report. **Unverified.** The rig test decides.
+- `JWLPF_TL.tsi` is **not on GitHub yet**, so its grid cannot be checked here. The user says it uses
+  the legacy X-Y layout. If it is uploaded, compare its pad notes with the table above.
 
-Consequence: **JWiLL's Launchpad Fighter was written for the MK1 layout.** The DJTT comments on
-mapping 800 say exactly that: *"unable to get this to work with launchpad mk2 — only a few buttons
-light up and two fx work"* and *"Stable with Launchpad S"* `(forum)`. So the pad notes in
-`JWLPF_TL.tsi` are **MK1 notes and must be remapped**, not trusted as the MK2's real notes.
+### 2.4 What this corrects
 
-**One rig test (user, Mac):** connect the Mini, put it in Session layout, in Traktor
-`Add In…` click **Learn** and press **two opposite pads** (bottom-left and top-right). Report the
-two note names/numbers. Expect `B-1` / `11` and `E6` / `88` on a MK2. Anything else means the
-layout assumption is wrong.
+- The 11–88 table and the rule "MK2 / Mini MK2 use 11–88" are **withdrawn** for this unit.
+- The earlier claim that the relayed "MK1 = 0–7" rule was "backwards" was **wrong** for the Mini MK2.
+
+### 2.5 The one rig test (decisive)
+
+Traktor `Add In…` → `Learn`, then press **bottom-left**, then **top-right**.
+
+- Legacy X-Y (the new expectation): `E8` (112), then `G-1` (7).
+- Full-size MK2 session (the old expectation): `B-1` (11), then `E6` (88).
+
+Anything else means neither table is right and the layout must be re-derived.
 
 ---
 
@@ -208,6 +212,11 @@ Repo ordering rules that override the article `(repo, rig-proven)`:
 - `Button 1/2/3` rows are **inert in Single**; use `Unit On (FX Unit)` there.
 - **Never use `Auto Repeat`** (latches on this device).
 
+**Correction 2026-12-31 (second pass):** the first build's pad 11 used `mode SINGLE → Effect 1`.
+That skips the GROUP step, so `Effect 1 Selector` writes Group slot 1 and never sets the Single effect.
+The repo-verified Single recipe is **`mode GROUP` → `Effect N Selector` → `mode SINGLE`, all on the same press**
+(SYSTEM_INSTRUCTIONS, "Verified FX rules"; HANDOFF §4.3). Pad 11 must be rebuilt in that order.
+
 ### 3.5 Playing one effect musically (simultaneous holds)
 
 The article's trick for the 4-pads-one-effect rows `(djtt)`: one modifier is **incremented on
@@ -215,6 +224,15 @@ press and decremented on release** (the release row uses `Invert`), so the modif
 of the pads are held (0–4). The effect-on rows then carry two conditions, `M = 0` and `M = 1`, so
 the effect turns off only when the **last** pad is released. Modifiers are integers **0–7** `(djtt)`.
 Worth copying if we keep a "4 rates of one effect" row.
+
+**Hold for effect pads (second pass):** the article describes the effect staying on while buttons are
+held and turning off when the last one is released. That is `Hold` (press on, release off), not `Toggle`.
+Routing pads (`FX Unit N On`) stay `Toggle`.
+
+**Modifier budget:** Traktor modifiers are global across devices. The DDJ-T1 V22 file uses Modifiers #1–#6
+(read and written) and writes #7 from a dead writer (bind 888). **Modifier #8 is the only unused one.**
+So the Launchpad can run **one** stacking counter, for one row of pads (one effect at up to 4 rates).
+Four independent counters are not possible without changing the DDJ-T1 mapping.
 
 ---
 
@@ -254,6 +272,12 @@ Recommendation: **1**, with 2 as the fallback if Traktor rejects a synthesised f
 ---
 
 ## 5. Proposed architecture (DECIDED 2026-12-31: option B, FX3 Single + FX4 Group; 4×4 PoC)
+
+**Superseded grid (second pass):** the 4×4 blocks 11–14 / 21–24 / 31–34 / 41–44 used the full-size MK2 grid
+and are invalid for this unit. Candidate blocks on the legacy grid (§2.2): **top-left** = 0–3 / 16–19 / 32–35 /
+48–51; **bottom-left** = 64–67 / 80–83 / 96–99 / 112–115. Choose after the §2.5 test.
+
+
 
 **Hard constraint:** the 2014 template needs 4 FX units (1 Single + 3 Group). We have only **FX3
 and FX4**. A 1:1 port is therefore impossible; we choose a smaller structure.

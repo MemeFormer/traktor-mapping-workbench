@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Build an EXPERIMENTAL Generic MIDI (Launchpad) .tsi from a row table.
 
+!! SUPERSEDED ROW TABLE (2026-12-31, second pass). The ROWS below use the full-size Launchpad MK2
+!! grid (notes 11-88) and the wrong Single order for pad 11, and they use Toggle for effect pads.
+!! The Launchpad Mini MK2 is bi-colour with the legacy X-Y grid (Key = 16*Row + Column, origin
+!! top-left). Do not build from ROWS until the grid is confirmed on the rig and the rows are rewritten.
+
 Why this exists: scripts/tsi_write.py only edits rows inside an existing device.
 A Launchpad is a *Generic MIDI* device (DeviceType 4), so its DDCB rows
 (CMAI/DCBM) have to be synthesised. This script writes a new file that
@@ -74,6 +79,7 @@ def traktor_note(n):
     return f'Ch01.Note.{PITCH[n % 12]}{n // 12 - 1}'
 
 # ---- the 4x4 proof-of-concept row table -----------------------------------
+# SUPERSEDED: see the banner in the module docstring. Kept only as a record of the first build.
 # Session notes (Launchpad MK2 layout, channel 1): row r (1 bottom..8 top),
 # column c (1..8) -> note 10*r + c. Pads 41-44 are deliberately unassigned.
 # Placeholder effect picks/values (user retunes): Traktor 3 positional indices.

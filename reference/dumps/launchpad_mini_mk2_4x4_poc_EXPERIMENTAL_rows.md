@@ -1,5 +1,10 @@
 # Launchpad Mini MK2 4x4 PoC: row dump (EXPERIMENTAL, generated, untested on rig)
 
+> **SUPERSEDED, DO NOT TEST (2026-12-31, second pass).** These rows use the full-size MK2 grid
+> (notes 11-88), which is wrong for the bi-colour Launchpad Mini MK2 (legacy X-Y: Key = 16*Row + Column).
+> Pad 11 also breaks the verified Single order (it needs `mode GROUP` -> effect -> `mode SINGLE`), and effect
+> pads should be `Hold`, not `Toggle`. Kept only as a record.
+
 Generated from `mappings/current/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` by re-parsing it. Source of truth for the rows: `scripts/tsi_build_generic.py` (`ROWS`).
 
 Target column: `Deck X` for Mixer routing rows; `FX Unit N` for FX rows (cmdr MappingTargetDeck: FX1=0, FX2=1, FX3=2, FX4=3). Value column: floats shown as decimals, enums as raw integers.

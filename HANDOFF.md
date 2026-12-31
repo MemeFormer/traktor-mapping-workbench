@@ -353,70 +353,57 @@ Current: **R-001 … R-007**, counters S3 = 3, S2 = 4.
 
 ## 12. New workstream 2026-12-31: Launchpad Mini instant-gratification FX
 
-Added this session; full detail in
-[`reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md`](reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md).
-This does **not** change §0–§11: the DDJ-T1 FX layer and the V22 test are still the active line.
+Full detail: [`reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md`](reference/RESEARCH_2026-12-31_launchpad_mini_instantgrat.md)
+(read its second-pass banner first). This does **not** change §0–§11: the DDJ-T1 FX layer and the V22 test
+are still the active line.
 
-**The idea:** a Novation Launchpad Mini beside the DDJ-T1 as a one-press = fully dialled-in effect
-controller, routed to **FX3 / FX4** so **FX1 (Single)** and **FX2 (Group)** stay untouched.
+**Status: STOPPED before rig testing.** The built file
+`mappings/current/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` (commit `814306f`) is **superseded**:
+it used the wrong grid (full-size MK2 notes 11–88) and the wrong Single order (pad 11). **Do not load or test it.**
+Nothing on the Launchpad has been run.
 
-**What the references are (verified this session):**
+**The idea:** a Launchpad Mini beside the DDJ-T1 as a one-press effect controller, routed to **FX3 / FX4**,
+so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12-31): 4 FX Units enabled;
+**FX3 = Single, FX4 = Group**; first build = **4×4 proof of concept**.
 
-- DJTT **2972** *"How to InstantGrat Template"* (flashflooder, 2014) — 1-deck, 16-button, fully
-  commented; the cleanest recipe and the simultaneous-hold modifier trick. Traktor 2 era.
-- DJTT **800** *"LAUNCHPAD FIGHTER 4"* (JWiLL, 2012) and **4449** *"JWiLL Launchpad Fighter
-  (Rick Manz Edit) 2.2"* (2015) — 4-deck Launchpad mappings; `4449` is the source of the user's
-  `JWLPF_TL.tsi`. **`4449` is a Launchpad/Launchpad Mini/Launchpad S mapping, not a VCI-400 map.**
-- DJTT article *"How To Create Instant Gratification-Style Effects…"* (2014-07-14) — the 7-command
-  recipe: mode → effect → Dry/Wet → Knob 1/2/3 → Unit On/`Button 1/2/3` → **`FX Store Preset`**.
+**Corrected hardware facts (second pass, 2026-12-31; sources in research §2):**
 
-**Hard facts and one correction:**
+- The Mini MK2 is **bi-colour** (green/yellow/orange/red), **not RGB** `(support)`. Hauptwerk report
+  agrees `(forum)`. The full-size MK2 manual (RGB, 11–88) does **not** describe it.
+- Grid = **legacy X-Y**: origin **top-left**, **Key = 16 × Row + Column**, scene column 8, 24, … 120,
+  top round buttons CC 104–111, channel 1. Corners: top-left `C-1`/0, bottom-left `E8`/112,
+  top-right `G-1`/7, bottom-right `B8`/119 (Traktor names; computed).
+- LED velocity = 16 × Green + Red + 12 (bi-colour only, no RGB SysEx).
+- Conflict: one private README (`aixier/launchpad-band`) reports a Mini MK2 with the MK2 11–88 grid
+  and RGB. Unverified, not used.
+- My earlier claim "MK2 / Mini MK2 use 11–88" was **wrong** for this unit.
 
-- The 2014 template needs **4 FX units** (1 Single + 3 Group). We have only FX3/FX4, so a 1:1 port
-  is impossible — a smaller structure must be chosen (research doc §5).
-- Launchpad Mini **MK2** (sticker 09/2018) uses the **MK2 protocol**: Session grid = notes
-  **11–88** (`+10` per row), right column 19/29/…/89, top row CC 104–111, channel 1, 128-colour
-  velocity palette, flash = ch2 / pulse = ch3. MK1/Launchpad S/Mini MK1 use **0–7 / 16–23 / …**.
-  The relayed claim that MK2 uses `0x00–0x07` and MK3 uses `11–88` is **backwards** — JWiLL's mapping
-  is **MK1-layout**, which is why DJTT comments report it failing on an MK2. Pad notes must be
-  remapped, not trusted.
-- `FX3`/`FX4` exist only with **Preferences → Effects → FX Unit Routing → 4 FX Units**. Commands
-  `338 FX Unit 3 On` / `339 FX Unit 4 On` are present. **FX-unit targets are `0`–`3`, not `4`–`7`:**
-  cmdr `MappingTargetDeck` gives FX1=0, FX2=1, FX3=2, FX4=3, and the factory file's FX2 rows use 1.
-  `scripts/tsi_dump.py` still labels `4`–`7` as "FX Unit 1–4"; that label is wrong and is a tooling
-  gap (it also labels FX rows with 0–3 as "Deck A–D"). FX3 = 2 and FX4 = 3 are source-backed, not
-  yet rig-tested.
-- **User decisions (2026-12-31):** enable 4 FX Units; **FX3 = Single, FX4 = Group** (4 slots:
-  1 Single + 3 Group); first build = **4×4 PoC**. This overrides the research §5 recommendation
-  (Option A, Group + Group).
-- A straight port fails on the §4 mechanism: every preset press must end with **`FX Store Preset`**
-  and `Restore parameters when switching FX` must be **unchecked**.
+**Corrected design rules (repo-verified or sourced):**
 
-**Built (EXPERIMENTAL, untested on the rig):**
+- **Effect pads = `Hold`** (press on, release off). The DJTT article describes the effect staying on
+  while buttons are held and turning off on the last release. Routing pads (`FX Unit N On`) stay `Toggle`.
+- **Single recipe = `mode GROUP` → `Effect N Selector` → `mode SINGLE`, same press**, then
+  `FX Store Preset` last (SYSTEM_INSTRUCTIONS "Verified FX rules"; §4.3). The first build's pad 11 broke this.
+- **Modifier budget:** the DDJ-T1 V22 file uses Modifiers #1–#6 and writes #7 from a dead writer
+  (bind 888). **Modifier #8 is the only free one**, so the Launchpad gets **one** stacking counter
+  (one row = one effect at up to 4 rates).
+- FX-unit targets are `0`–`3` (FX1–FX4), not `4`–`7` (cmdr `MappingTargetDeck`; stock FX2 = 1).
 
-- `scripts/tsi_build_generic.py` writes a Generic-only `.tsi` (one device, no `Pioneer.DDJ-T1`). It
-  takes NIXML root and DIOI from the stock backup and the DDCI/DDCO control list (DCDT entries) from the cmdr
-  factory fixture (`/tmp/pio.tsi`; fetch command in the script docstring; not committed). It
-  re-parses its output and asserts the row invariants (AutoRepeat 0, Invert 0, conditions 0,
-  targets 0–3, every DCBM name exists in DCDT).
-- Output: `mappings/current/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` — 40 rows, port
-  `Launchpad Mini MK2` (**placeholder: the rig must confirm the exact name**). Row dump:
-  `reference/dumps/launchpad_mini_mk2_4x4_poc_EXPERIMENTAL_rows.md`.
-- Layout: pads 11–14 = 4 slots (11 = FX3 Single / Beatmasher 2; 12/13/14 = FX4 Group slots 1/2/3 /
-  Gater, Tape Delay, Filter:92 LFO). Every trigger pad ends with `FX Store Preset`. Pads 21–24 =
-  FX3 routing to A/C/B/D; pads 31–34 = FX4 routing to A/C/B/D. **Pads 41–44 unassigned** (no
-  parameter-pad design agreed). **No LED rows** yet (`JWLPF_TL` not uploaded). Effect picks and
-  0.5 placeholders are ours; the user retunes them.
-- Noticed while building: the V22 comment on `FX1.Select 2`/`FX1 PS1` reads "Delay T3 8", but the
-  positional table (§5) says Delay = 1 (Gater = 6 matches). Treat the V22 comment as wrong until checked.
-- Not verified: the file loads in Traktor; the Generic-only import does not disturb the DDJ-T1
-  config; `Knob 1–3` and `Dry/Wet` on a Button press behave as Direct; `Effect 1 Selector` sets the
-  Single effect in SINGLE mode; `Knob` rows on pad 12–14 do not clobber another slot.
+**Open question (asked to the user):** what should "stacking" mean: (a) one row = 4 rates of one effect,
+held together with the Modifier #8 counter (article style), (b) 4 separate effects, each held
+independently, no counter, or (c) one counter row plus independent effects elsewhere.
 
-**Next rig tests (one question each):** (1) Learn: is the port `Launchpad Mini MK2`? (2) Import
-the file alone: does it load, and does the DDJ-T1 mapping survive? (3) Pad 11 only: does FX3 go
-Single with Beatmasher 2 and does it stay after the press? (4) Pad 12 only: does FX4 slot 1 become
-Gater and stay after the press? Then the routing pads.
+**Next (after the user's answer):**
 
-**Blocked on (user):** upload `JWLPF_TL.tsi` (for the MK2 LED colours and pad remap check); confirm
-the rig tests above.
+1. Rig test (one question): `Add In…` → `Learn`, press **bottom-left**, then **top-right**.
+   Legacy X-Y expects `E8` then `G-1`; full-size MK2 expects `B-1` then `E6`. Anything else = re-derive.
+2. Choose the 4×4 block on the confirmed grid (top-left `0–3/16–19/32–35/48–51` or bottom-left
+   `64–67/80–83/96–99/112–115`).
+3. Rebuild the rows with Hold for effect pads, the corrected Single order, FX Store last, and any
+   stacking counter as chosen. `scripts/tsi_build_generic.py` `ROWS` are superseded until then.
+
+**Tooling gaps:** `scripts/tsi_dump.py` labels FX targets `4`–`7` as FX Unit 1–4 (wrong; should be `0`–`3`).
+`tsi_build_generic.py` hard-codes the superseded grid and rows.
+
+**Blocked on the user:** the answer to the stacking question; the Learn test (§1 above); upload of
+`JWLPF_TL.tsi` (for the grid check). Still pending from before: the V22 rig test.
