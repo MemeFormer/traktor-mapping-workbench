@@ -1,0 +1,54 @@
+JWILL LAUNCHPAD FIGHTER 2.2
+
+*MAKE SURE AUTOMAP IS NOT RUNNING
+
+EXTRACT FILES TO LOCAL DRIVE
+
+OPEN TRAKTOR > CONFIG > CONTROLLER MANAGER
+UNDER DEVICES
+CLICK ADD...
+IMPORT 4 JWLPF FILES INDIVIDUALLY
+IN THE IN-PORT SELECT "LAUNCHPAD"
+IN THE OUT-PORT SELECT OUT TO "LAUNCHPAD"
+REPEAT FOR ALL 4 FILES
+
+JWLPF_CL.TSI (CUES/LOOPING/EQ KILLS/LOAD LEFT)
+JWLPF_CR.TSI (CUES/LOOPING/EQ KILLS/LOAD RIGHT)
+JWLPF_TL.TSI (MIDI FIGHTER FX TOP LEFT)
+JWLPF_TR.TSI (MIDI FIGHTER FX TOP RIGHT/BROWSING)
+
+Make Sure Your FX Are in This Order
+Preferences>Effects
+
+Delay
+Reverb
+Flanger
+Flanger Pulse
+Flanger Flux
+Gater
+Beatmasher 2
+Delay T3
+Filter LFO
+Filter Pulse
+Filter
+Filter 92 LFO
+Filter 92 Pulse
+Filter 92
+Phaser
+Phaser Pulse
+Phaser Flux
+Reverse Gain
+Turntable FX
+Iceverb
+Reverb T3
+Ringmodulator 
+Digital LoFi
+Mulolland Drive
+Transpose Stretch 
+Beatslicer
+Formant Filter
+Peak Filter
+Tape Delay
+Ramp Delay
+Auto Bouncer
+Bouncer

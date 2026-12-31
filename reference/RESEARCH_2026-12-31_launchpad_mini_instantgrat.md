@@ -229,12 +229,12 @@ Worth copying if we keep a "4 rates of one effect" row.
 held and turning off when the last one is released. That is `Hold` (press on, release off), not `Toggle`.
 Routing pads (`FX Unit N On`) stay `Toggle`.
 
-**Modifier budget (revised):** eight modifiers, #1–#8 (IDs 2548–2555). The DDJ-T1 V22 file uses #1–#6 and
-has a write-only #7 (bind 888). #8 is free. Two counters are possible if bind 888 is removed (needs the user's OK),
-otherwise one. "Global across devices" is an unverified assumption.
+**Modifier scope (corrected 2026-12-31):** NI's Traktor Pro manual says a modifier is restricted to the mapping
+it belongs to, and each mapping has up to eight (M1–M8). So the Launchpad device gets its own M1–M8, separate from
+the DDJ-T1's. The earlier "global, only #8 free" budget was wrong. Repo evidence: JWiLL's TL file has two devices
+(TL, TR) that both use M1–M8. Not yet confirmed on the rig.
 
-**Stacking decision (user): BOTH**: one counter row (4 rates of one effect, Modifier #8) plus independent Hold
-effect pads elsewhere. Four counters are not possible within the budget.
+**Stacking decision (user): BOTH.** Now possible: one counter per stacked FX group, up to eight per mapping.
 
 ---
 

@@ -366,6 +366,24 @@ Nothing on the Launchpad has been run.
 so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12-31): 4 FX Units enabled;
 **FX3 = Single, FX4 = Group**; first build = **4×4 proof of concept**.
 
+**New evidence (2026-12-31, third pass):**
+
+- **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
+  The install sheet says import 4 files individually, Launchpad as In/Out port, and set the FX in a fixed order.
+  `JWLPF_2_2_TL.tsi` holds **four** devices (CL 60 rows, CR 41, TL 495, TR 473), so importing it imports all four.
+  Ports are `Launchpad Mini (Launchpad Mini)` for TL/TR and `Launchpad (Launchpad)` for CL/CR. This replaces my
+  placeholder `Launchpad Mini MK2`.
+- **Grid:** every JWiLL note sits inside the legacy X-Y 8×8 + scene grid (rows 0–7, columns 0–8). That supports the
+  legacy layout. Two TL/TR devices also use `Ch03` notes (for example `B3`), which I have not explained.
+- **FX order confirmed:** the user's settings export `Audio.FX.Selection` (43 effects, decoded by
+  `scripts/tsi_settings.py`) matches the install sheet's 32-effect order exactly, then 11 extra effects. Positions
+  equal the positional table, so Tape Delay = 29 and Beatmasher 2 = 7 are confirmed from the user's own settings.
+- **Current user settings (screenshots and export agree):** 4 FX Units = on; FX Panel Mode FX1 Single, FX2 Group,
+  **FX3 Single, FX4 Single** (the decision was FX4 Group, so this differs); **"Restore parameters when switching FX" =
+  ON** (the repo workaround says off); FX unit routing Insert on all four (`Status.Effect Routing` raw 1;1;1;1, unresolved).
+- Export of `reference/settings_export_other_categories_for_repo.tsi`: "Controller Mappings" unchecked, so it holds no
+  device. `tsi_inspect.py` finds no devices there; use `tsi_settings.py`.
+
 **Corrected hardware facts (second pass, 2026-12-31; sources in research §2):**
 
 - The Mini MK2 is **bi-colour** (green/yellow/orange/red), **not RGB** `(support)`. Hauptwerk report
@@ -384,17 +402,16 @@ so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12
   while buttons are held and turning off on the last release. Routing pads (`FX Unit N On`) stay `Toggle`.
 - **Single recipe = `mode GROUP` → `Effect N Selector` → `mode SINGLE`, same press**, then
   `FX Store Preset` last (SYSTEM_INSTRUCTIONS "Verified FX rules"; §4.3). The first build's pad 11 broke this.
-- **Modifier budget (revised):** Traktor has eight modifiers, `Modifier #1–#8` (command IDs 2548–2555).
-  The DDJ-T1 V22 file uses #1–#6 (read and written). #7 has one writer (bind 888, from `FX1.Mode`) and no reader,
-  so it is removable. #8 is unused. That gives **two** Launchpad counters if bind 888 is removed, **one** if not.
-  The user's earlier screenshot notes already said M7 and M8 were free. Removing bind 888 is a change to the
-  DDJ-T1 candidate, so it needs the user's OK. "Modifiers are global across devices" is an assumption, not verified.
+- **Modifier scope (corrected 2026-12-31):** NI's Traktor Pro manual (Controller Manager, Modifiers): *"A Modifier
+  is always restricted to the mapping it is part of … Each mapping can have up to eight Modifiers (M1 to M8)."*
+  So each device has its **own** M1–M8. The DDJ-T1 file's M1–M6 do **not** limit the Launchpad device. My earlier
+  "global across devices" claim was wrong. Confirmed by the manual text, not yet on the rig.
+  Evidence in the repo: `JWLPF_2_2_TL.tsi` holds four Generic devices (CL, CR, TL, TR). Devices 3 and 4 (the TL and TR
+  sets) each read and write M1–M8. The two files are the same size but not byte-identical.
 - FX-unit targets are `0`–`3` (FX1–FX4), not `4`–`7` (cmdr `MappingTargetDeck`; stock FX2 = 1).
 
-**Stacking decision (user, 2026-12-31): BOTH.** One counter row = 4 rates of one effect (Hold, counter on
-Modifier #8); other effect pads = independent Hold, no counter. Four separate counters (one per effect) are
-not possible within the eight-modifier budget unless the DDJ-T1 mapping releases more modifiers. The user's memory
-of "4 rates per FX" would need those extra counters.
+**Stacking decision (user, 2026-12-31): BOTH**, now possible. One mapping = 8 modifiers, so each stacked FX group
+can have its own counter (the user's "4 rates per FX" idea). Counters must not be shared across groups.
 
 **Next (after the user's answer):**
 
@@ -405,13 +422,15 @@ of "4 rates per FX" would need those extra counters.
 3. Rebuild the rows with Hold for effect pads, the corrected Single order, FX Store last, and one
    stacking counter on Modifier #8 ("Both" decision). `scripts/tsi_build_generic.py` `ROWS` are superseded until then.
 
-**Unverified claims to test, not assume:** (a) Traktor modifiers are global across devices; (b) whether
-duplicated imports share counters; (c) a possible slow Preferences cause: the generated Generic MIDI device embeds the
-full 4113-entry control list (about 466 KB), so each copy adds weight. The user recalls a slow Preferences
-experience from an earlier multi-import setup; the repo has no record of it.
+**Unverified claims to test, not assume:** (a) duplicated imports of one device: whether their modifiers share state;
+(b) a possible slow Preferences cause: the generated Generic MIDI device embeds the full 4113-entry control list
+(about 466 KB), so each copy adds weight. The user recalls a slow Preferences experience from an earlier multi-import
+setup; the repo has no record of it.
 
 **Tooling gaps:** `scripts/tsi_dump.py` labels FX targets `4`–`7` as FX Unit 1–4 (wrong; should be `0`–`3`).
 `tsi_build_generic.py` hard-codes the superseded grid and rows.
+
+**Blocked on the user:** the Learn test (§1 above); a decision on the FX settings below.
 
 **Blocked on the user:** the Learn test (§1 above); a decision on removing the dead M7 writer (bind 888) in the DDJ-T1 candidate; upload of
 `JWLPF_TL.tsi` (for the grid check). Still pending from before: the V22 rig test.
