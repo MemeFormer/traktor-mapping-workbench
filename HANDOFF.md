@@ -366,6 +366,15 @@ Nothing on the Launchpad has been run.
 so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12-31): 4 FX Units enabled;
 **FX3 = Single, FX4 = Group**; first build = **4×4 proof of concept**.
 
+**Decision (user, 2026-12-31): effect pads are HOLD, not Toggle.** Hold means on while pressed, off on release.
+Consequences for the rebuild (not yet built):
+- Pad 11 (FX3 Single): `Mode SINGLE` → `Effect 1` → dry/wet/knobs → `Unit On` as **Hold** → `FX Store Preset` last (Trigger).
+  The Hold release is a Direct-0 row with `M1=0` where SHIFT can be released first (SYSTEM_INSTRUCTIONS safety rule).
+- Stacking ("Both"): several Hold pads on one unit collide at release. The 2014 counter method (Modifier #8,
+  Invert, duplicated rows `M=0` and `M=1`) is required. It is untested and limited to counts the counter can hold.
+- Grid is still open: the Learn test decides legacy `112`/`7` vs MK2 `11`/`88`. The 40-row file is stale (Toggle, `11–88`).
+- Still unanswered: FX4 Single in the user's Preferences (decision was Group); "Restore parameters" is ON (repo says off).
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
