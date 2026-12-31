@@ -384,14 +384,17 @@ so **FX1 (Single)** and **FX2 (Group)** stay untouched. Decisions (user, 2026-12
   while buttons are held and turning off on the last release. Routing pads (`FX Unit N On`) stay `Toggle`.
 - **Single recipe = `mode GROUP` → `Effect N Selector` → `mode SINGLE`, same press**, then
   `FX Store Preset` last (SYSTEM_INSTRUCTIONS "Verified FX rules"; §4.3). The first build's pad 11 broke this.
-- **Modifier budget:** the DDJ-T1 V22 file uses Modifiers #1–#6 and writes #7 from a dead writer
-  (bind 888). **Modifier #8 is the only free one**, so the Launchpad gets **one** stacking counter
-  (one row = one effect at up to 4 rates).
+- **Modifier budget (revised):** Traktor has eight modifiers, `Modifier #1–#8` (command IDs 2548–2555).
+  The DDJ-T1 V22 file uses #1–#6 (read and written). #7 has one writer (bind 888, from `FX1.Mode`) and no reader,
+  so it is removable. #8 is unused. That gives **two** Launchpad counters if bind 888 is removed, **one** if not.
+  The user's earlier screenshot notes already said M7 and M8 were free. Removing bind 888 is a change to the
+  DDJ-T1 candidate, so it needs the user's OK. "Modifiers are global across devices" is an assumption, not verified.
 - FX-unit targets are `0`–`3` (FX1–FX4), not `4`–`7` (cmdr `MappingTargetDeck`; stock FX2 = 1).
 
-**Open question (asked to the user):** what should "stacking" mean: (a) one row = 4 rates of one effect,
-held together with the Modifier #8 counter (article style), (b) 4 separate effects, each held
-independently, no counter, or (c) one counter row plus independent effects elsewhere.
+**Stacking decision (user, 2026-12-31): BOTH.** One counter row = 4 rates of one effect (Hold, counter on
+Modifier #8); other effect pads = independent Hold, no counter. Four separate counters (one per effect) are
+not possible within the eight-modifier budget unless the DDJ-T1 mapping releases more modifiers. The user's memory
+of "4 rates per FX" would need those extra counters.
 
 **Next (after the user's answer):**
 
@@ -399,11 +402,16 @@ independently, no counter, or (c) one counter row plus independent effects elsew
    Legacy X-Y expects `E8` then `G-1`; full-size MK2 expects `B-1` then `E6`. Anything else = re-derive.
 2. Choose the 4×4 block on the confirmed grid (top-left `0–3/16–19/32–35/48–51` or bottom-left
    `64–67/80–83/96–99/112–115`).
-3. Rebuild the rows with Hold for effect pads, the corrected Single order, FX Store last, and any
-   stacking counter as chosen. `scripts/tsi_build_generic.py` `ROWS` are superseded until then.
+3. Rebuild the rows with Hold for effect pads, the corrected Single order, FX Store last, and one
+   stacking counter on Modifier #8 ("Both" decision). `scripts/tsi_build_generic.py` `ROWS` are superseded until then.
+
+**Unverified claims to test, not assume:** (a) Traktor modifiers are global across devices; (b) whether
+duplicated imports share counters; (c) a possible slow Preferences cause: the generated Generic MIDI device embeds the
+full 4113-entry control list (about 466 KB), so each copy adds weight. The user recalls a slow Preferences
+experience from an earlier multi-import setup; the repo has no record of it.
 
 **Tooling gaps:** `scripts/tsi_dump.py` labels FX targets `4`–`7` as FX Unit 1–4 (wrong; should be `0`–`3`).
 `tsi_build_generic.py` hard-codes the superseded grid and rows.
 
-**Blocked on the user:** the answer to the stacking question; the Learn test (§1 above); upload of
+**Blocked on the user:** the Learn test (§1 above); a decision on removing the dead M7 writer (bind 888) in the DDJ-T1 candidate; upload of
 `JWLPF_TL.tsi` (for the grid check). Still pending from before: the V22 rig test.
