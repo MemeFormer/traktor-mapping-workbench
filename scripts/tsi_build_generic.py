@@ -5,6 +5,7 @@ CURRENT ROW TABLE (2026-12-31): Launchpad Mini, legacy X-Y grid confirmed by the
 (Key = 16*row + col, origin top-left, channel 1). Layout = Single+Group: FX3 Single on row 1,
 FX4 Group slots on rows 2-4 (column 1), deck routing on rows 2-3 (columns 5-8). Effect pads are Hold.
 Rows built from the user's layout answers. Untested: only the rig verifies.
+Revision 3 (2026-12-31): adds M8 stacking on r4c5-r4c8 (Beatmasher 2, 4 rates) and LED Out rows.
 Revision 2 (2026-12-31): FX4 Group slot pads write only their own knob (1 for slot 1, 2 for slot 2, 3 for slot 3),
 with the user's starting values. FX3 Single pads are unchanged so the r1c1->r1c2 rig test stays clean.
 
@@ -148,6 +149,72 @@ for col, deck, lab in [(5, DECK_A, 'A'), (6, DECK_C, 'C'), (7, DECK_B, 'B'), (8,
     ROWS.append((note_at(3, col), CMD['fx4_on'], TOGGLE, deck, None, f'r3c{col} FX4 routing to deck {lab}'))
 # Row 4, columns 5-8 and rows 5-8: unassigned in this PoC.
 
+# ---- v3 additions (2026-12-31, user request): M8 stacking (Beatmasher 2, 4 rates) + LED Out rows ----
+# Stacking logic follows NI's "How to map instant effects in TRAKTOR" (Inc/Dec + Invert counter,
+# M1=0 setup only when nothing is held). Starting values are the user's suggestions (unverified).
+MOD8 = (2555, 'Modifier #8')
+INC, DEC = 5, 6          # cmdr MappingInteractionMode: Increment 5, Decrement 6
+OUTPUT = 8               # Output
+LED_CTRL = 65535         # ControllerType for LED Out rows (JWiLL TL uses 65535)
+
+def palette(green, red, flags=12):
+    """Legacy bi-colour velocity (research §2; leemans.ch Launchpad reference): 16*Green + Red + Flags."""
+    assert 0 <= green <= 3 and 0 <= red <= 3
+    return 16 * green + red + flags
+
+LED_DIM = palette(1, 0)      # 28: dim green, resting
+LED_BRIGHT = palette(3, 0)   # 60: bright green, active
+LED_RANGE = dict(min_type=1, min_range=0, max_type=1, max_range=1,
+                 min_midi=LED_DIM, max_midi=LED_BRIGHT)  # ctrl-range reading is UNVERIFIED
+
+M8_0 = (2555, 0, 0)      # Cond: Modifier #8 == 0  (id, target, value)
+M8_1 = (2555, 0, 1)      # Cond: Modifier #8 == 1
+STACK_PAD_NOTES = [note_at(4, 5), note_at(4, 6), note_at(4, 7), note_at(4, 8)]
+STACK_RATES = [0.35, 0.60, 0.80, 0.95]        # Knob 3 (LEN) per pad: user's starting values
+STACK_SETUP = {'drywet': 1.0, 'knob1': 0.65, 'knob2': 0.0}  # user's values (unverified)
+
+def stack_rows(pad, rate, label):
+    setup = dict(conds=(M8_0,))
+    rows = [
+        (pad, CMD['mode'], DIRECT, TGT_FX3, 0, f'{label} GROUP (setup, M8=0)', setup),
+        (pad, CMD['eff1'], DIRECT, TGT_FX3, EFF_BEATMASHER, f'{label} effect Beatmasher 2 (setup, M8=0)', setup),
+        (pad, CMD['mode'], DIRECT, TGT_FX3, 1, f'{label} SINGLE (setup, M8=0)', setup),
+        (pad, CMD['drywet'], DIRECT, TGT_FX3, STACK_SETUP['drywet'], f'{label} dry/wet 1.0 (setup, M8=0)', setup),
+        (pad, CMD['knob1'], DIRECT, TGT_FX3, STACK_SETUP['knob1'], f'{label} knob1 GATE 0.65 (setup, M8=0)', setup),
+        (pad, CMD['knob2'], DIRECT, TGT_FX3, STACK_SETUP['knob2'], f'{label} knob2 ROT 0.0 (setup, M8=0)', setup),
+        (pad, CMD['unit_on'], DIRECT, TGT_FX3, 1, f'{label} unit on (setup, M8=0)', setup),
+        (pad, CMD['knob3'], DIRECT, TGT_FX3, rate, f'{label} knob3 LEN {rate} (every press)', {}),
+        (pad, MOD8, INC, TGT_FX3, None, f'{label} M8 Inc (counter up, press)', {}),
+        (pad, CMD['store'], TRIGGER, TGT_FX3, None, f'{label} FX STORE PRESET (last in press, ungated)', {}),
+        (pad, CMD['unit_on'], DIRECT, TGT_FX3, 0, f'{label} unit off (release, only when M8=1)',
+         dict(invert=1, conds=(M8_1,))),
+        (pad, MOD8, DEC, TGT_FX3, None, f'{label} M8 Dec (counter down, release)', dict(invert=1)),
+        (pad, CMD['unit_on'], DIRECT, TGT_FX3, 0, f'{label} unit off (release, after Dec, M8=0)',
+         dict(invert=1, conds=(M8_0,))),
+    ]
+    return rows
+
+for k, (pad, rate) in enumerate(zip(STACK_PAD_NOTES, STACK_RATES)):
+    ROWS += stack_rows(pad, rate, f'stack{k + 1} r4c{5 + k}')
+
+# LED Out rows (dim resting, bright active). Each pad's LED follows its own state via conditions:
+# Single pads: Unit On of FX3, only while Effect 1 = this pad's effect and FX3 is Single (repo JWiLL pattern).
+# Group slots: Button k state of FX4, only while FX4 is Group.
+# Stacking pads: FX3 Unit On, only while FX3 Effect 1 = Beatmasher 2 and FX3 is Single.
+# LIMITATION (untested): LEDs go stale when another effect is selected, and the stacking pads light together.
+MODE_CMD = CMD['mode']
+for c, eff in zip([1, 2, 3, 4], [EFF_TURNTABLE, EFF_ICEVERB, EFF_BEATMASHER, EFF_GATER]):
+    ROWS.append((note_at(1, c), CMD['unit_on'], OUTPUT, TGT_FX3, None, f'LED r1c{c} FX3 Single eff {eff}',
+                 dict(out=True, controller=LED_CTRL, led=LED_RANGE,
+                      conds=((362, TGT_FX3, eff), (2301, TGT_FX3, 1)))))
+for row, btn, lab in [(2, CMD['btn1'], 'slot1'), (3, CMD['btn2'], 'slot2'), (4, CMD['btn3'], 'slot3')]:
+    ROWS.append((note_at(row, 1), btn, OUTPUT, TGT_FX4, None, f'LED r{row}c1 FX4 Group {lab}',
+                 dict(out=True, controller=LED_CTRL, led=LED_RANGE, conds=((2301, TGT_FX4, 0),))))
+for pad in STACK_PAD_NOTES:
+    ROWS.append((pad, CMD['unit_on'], OUTPUT, TGT_FX3, None, f'LED stack pad {pad} FX3 Beatmasher (Single)',
+                 dict(out=True, controller=LED_CTRL, led=LED_RANGE,
+                      conds=((362, TGT_FX3, EFF_BEATMASHER), (2301, TGT_FX3, 1)))))
+
 # Self-check: no note is used twice, and every note lies on the legacy grid.
 _notes = [r[0] for r in ROWS]
 _pads = sorted(set(_notes))
@@ -155,19 +222,54 @@ assert len(_pads) == len(set(_notes))
 assert all(0 <= n <= 119 and (n % 16) <= 7 for n in _pads), 'notes must sit in the 8x8 legacy grid'
 
 
-def build_cmai(binding_id, note, cmd, mode, target, value, comment, cmad_template):
+def make_cmad(cmad_template, target, mode, raw, comment, invert=0, controller_type=0,
+              conds=(), led=None):
+    """Patch a Button CMAD template.
+
+    conds: up to two (command_id, target, value) tuples (Traktor condition = id:target:value).
+    led:   for Output rows only: dict(min_type, min_range, max_type, max_range, min_midi, max_midi).
+    Offsets follow scripts/tsi_inspect.py decode_cmad (header 48 bytes, comment, 68-byte tail).
+    """
+    assert len(conds) <= 2
+    buf = bytearray(cmad_template)
+    struct.pack_into('>I', buf, 4, controller_type)
+    struct.pack_into('>I', buf, 8, mode)
+    struct.pack_into('>i', buf, 12, target)
+    struct.pack_into('>I', buf, 16, 0)          # AutoRepeat: never (SYSTEM_INSTRUCTIONS)
+    struct.pack_into('>I', buf, 20, invert)
+    struct.pack_into('>I', buf, 44, raw)
+    header = bytes(buf[:48])
+    body = bytes(buf[48:])
+    _old, off = read_wide_string(body, 0)
+    trailing = bytearray(body[off:])
+    assert len(trailing) >= 68, len(trailing)
+    vals = [0] * 6                               # Cond1 id/target/value, Cond2 id/target/value
+    for k, (cid, ctgt, cval) in enumerate(conds):
+        vals[k * 3:k * 3 + 3] = [cid, ctgt, cval]
+    for k, v in enumerate(vals):
+        struct.pack_into('>I', trailing, k * 4, v)
+    if led is not None:
+        led_vals = [led['min_type'], led['min_range'], led['max_type'], led['max_range'],
+                    led['min_midi'], led['max_midi']]
+        for k, v in enumerate(led_vals):
+            struct.pack_into('>I', trailing, 24 + k * 4, v)
+    return header + write_wide_string(comment) + bytes(trailing)
+
+
+def build_cmai(binding_id, note, cmd, mode, target, value, comment, cmad_template, opts=None):
+    """Return (note_name, CMAI frame bytes). opts: invert, conds, out (bool), controller, led."""
+    opts = opts or {}
     cmd_id, cmd_name_expected = cmd
     assert cmd_name(cmd_id) == cmd_name_expected, (cmd_id, cmd_name(cmd_id), cmd_name_expected)
     name = traktor_note(note)
-    # Patch the template's header: AutoRepeat=0, Invert=0 (never Auto Repeat).
-    buf = bytearray(cmad_template)
-    struct.pack_into('>I', buf, 16, 0)
-    struct.pack_into('>I', buf, 20, 0)
     raw = 0 if value is None else (f32bits(value) if isinstance(value, float) else value)
-    cmad = rebuild_cmad(bytes(buf), target=target, interaction_mode=mode,
-                        set_value_raw=raw, comment=comment,
-                        cond1_id=0, cond1_value=0, cond2_id=0, cond2_value=0)
-    cmai = struct.pack('>IIi', binding_id, 0, cmd_id) + write_frame('CMAD', cmad)
+    cmad = make_cmad(cmad_template, target, mode, raw, comment,
+                     invert=opts.get('invert', 0),
+                     controller_type=opts.get('controller', 0),
+                     conds=opts.get('conds', ()),
+                     led=opts.get('led'))
+    mapping_type = 1 if opts.get('out') else 0  # In 0, Out 1 (cmdr MappingType)
+    cmai = struct.pack('>IIi', binding_id, mapping_type, cmd_id) + write_frame('CMAD', cmad)
     return name, write_frame('CMAI', cmai)
 
 
@@ -191,10 +293,12 @@ def build_device(template_devi_payload, port, comment):
     assert cmad_tpl and struct.unpack('>I', cmad_tpl[4:8])[0] == 0, 'template must be a Button'
 
     cmai_frames, dcbm_frames = [], []
-    for i, (note, cmd, mode, target, value, label) in enumerate(ROWS, start=1):
+    for i, row in enumerate(ROWS, start=1):
+        note, cmd, mode, target, value, label = row[:6]
+        opts = row[6] if len(row) > 6 else {}
         assert 0 <= target <= 3
         name_ = traktor_note(note)
-        cmai = build_cmai(i, note, cmd, mode, target, value, label, cmad_tpl)[1]
+        cmai = build_cmai(i, note, cmd, mode, target, value, label, cmad_tpl, opts)[1]
         cmai_frames.append(('CMAI', cmai[8:]))  # strip frame header; re-wrapped below
         dcbm_frames.append(('DCBM', struct.pack('>I', i) + write_wide_string(name_)))
     cmas = struct.pack('>I', len(cmai_frames)) + join_frames(cmai_frames)
@@ -259,11 +363,14 @@ def verify(path):
     bind_names = {b['BindingId']: b['MidiNote'] for b in d['DCBM']}
     for m in d['Mappings']:
         c = m['CMAD']
-        assert c['DeviceType'] == 4 and c['ControllerType'] == 0, m['BindingId']
-        assert c['AutoRepeat'] == 0 and c['Invert'] == 0, ('auto repeat / invert set', m['BindingId'])
-        assert c['Cond1Id'] == 0 and c['Cond2Id'] == 0, ('conditions set', m['BindingId'])
+        assert c['DeviceType'] == 4 and c['ControllerType'] in (0, 65535), m['BindingId']
+        assert c['AutoRepeat'] == 0, ('auto repeat set', m['BindingId'])
         assert c['Target'] in (0, 1, 2, 3), (m['BindingId'], c['Target'])
-        assert bind_names[m['BindingId']] in dcdt_names, bind_names[m['BindingId']]
+        if m['MappingType'] == 0:  # In rows: must be a button, name in the control list
+            assert c['ControllerType'] == 0, m['BindingId']
+            assert bind_names[m['BindingId']] in dcdt_names, bind_names[m['BindingId']]
+        else:                      # Out rows: LED, Output mode
+            assert c['ControllerType'] == 65535 and c['InteractionMode'] == 8, m['BindingId']
     return d
 
 

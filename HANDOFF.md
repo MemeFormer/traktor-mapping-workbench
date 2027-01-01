@@ -463,6 +463,27 @@ The FX Unit Target question stays open until the rig check.
 - Gater: manual knobs NOISE, SHAPE, RATE; buttons STT, MTE. The user's order is unverified.
 - Single pad values therefore stay at placeholders until the names are confirmed on the rig.
 
+**REVISION 3 (2026-12-31): `mappings/current/launchpad_legacy_xy_4x4_singleGroup_v3_EXPERIMENTAL.tsi`, 121 rows (110 In, 11 Out). Untested.**
+- **Correction to the request:** v2 had 0 Out rows, 0 Modifier rows, and 0 conditions. Rows 4,5–4,8 (notes 52–55) were not in the file. v3 builds the stacking rows from scratch.
+- **Stacking (r4c5–r4c8 = notes 52–55, Beatmasher 2, 4 rates):** press rows = GROUP, Effect 1 = Beatmasher 2 (7), SINGLE,
+  Dry/Wet 1.0, Knob 1 0.65, Knob 2 0.0, Unit On Direct 1 (the first four are gated M8=0, as specified), then Knob 3 = rate
+  (every press), then Modifier #8 Increment, then FX Store Preset last. Release rows = Unit On Direct 0 Invert gated M8=1,
+  Modifier #8 Decrement Invert, Unit On Direct 0 Invert gated M8=0.
+  - Deviation: FX Store Preset is placed last in the press (repo rule), ungated, not inside the M8=0 block.
+  - Rates (0.35/0.60/0.80/0.95) and the setup values are the user's starting values, not verified against NI.
+  - Inc/Dec + Invert matches NI's "How to map instant effects in TRAKTOR" guide (verified in search excerpt).
+  - Limit: the four stacking pads share FX3 Single with the Single pads r1c1–c4. Pressing across both groups interacts (untested).
+- **LED Out rows (11):** palette from the legacy formula 16×Green + Red + 12, not copied from JWiLL.
+  - Dim resting = 28 (green 1), bright active = 60 (green 3). JWiLL CL/CR use (13, 15) = red dim/bright, which fits the formula.
+  - JWiLL TL uses MIDI values up to 127 (for example 124, 127), which the legacy formula cannot produce (max 63 plus flags).
+    Those values don't match the legacy palette, so I did not copy them. Needs a rig look.
+  - LED control ranges (min 1/0, max 1/1) are my reading of the "0..1 solid ON" rule. JWiLL's Unit On rows use (1,1)/(1,1). UNVERIFIED.
+  - Conditions follow JWiLL's pattern (cond on 2301 FX Unit Mode and on Effect Selector). Single pads: Unit On, gated on Effect = own effect and Mode = Single.
+    Group slots: Button k, gated on FX4 Mode = Group. Stacking pads: Unit On, gated on Effect = Beatmasher and Mode = Single.
+  - Limits (untested): LEDs go stale when another effect is selected. The four stacking pads light together.
+- Checks run: LED note names all present in the device's DDCO output list (4,112 names). CMAD header and conditions re-parsed; condition ids 2555 = Modifier #8, 362 = Effect 1 Selector, 2301 = FX Unit Mode.
+- Modifier #8 is in use only by the stacking pads. The DDJ-T1 device has its own modifiers (per mapping).
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).
