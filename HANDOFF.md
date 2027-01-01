@@ -445,6 +445,24 @@ The FX Unit Target question stays open until the rig check.
 - Template fixture `/tmp/pio.tsi` was re-fetched from cmdr (GPL-3.0). The generated .tsi embeds its control list. Licence review still open.
 - The earlier `launchpad_mini_mk2_4x4_poc_EXPERIMENTAL.tsi` is superseded. Do not test it.
 
+**REVISION 2 (2026-12-31): `mappings/current/launchpad_legacy_xy_4x4_singleGroup_v2_EXPERIMENTAL.tsi`, 58 rows, untested.**
+- Change 1 (user request, done): FX4 Group slot pads write only their own knob (slot 1 = Knob 1, slot 2 = Knob 2, slot 3 = Knob 3)
+  plus Dry/Wet, effect, mode, Button hold, and FX Store Preset. The old v1 file is superseded.
+- Group starting values = the user's suggestions, NOT verified against NI: Dry/Wet 0.85, Knob 1 0.68, Knob 2 0.70, Knob 3 0.65.
+- Change 2 NOT made: FX3 Single pads are unchanged, so the user's r1c1→r1c2 test stays clean. If Single→Single fails on press 1,
+  switch to the repo-verified order GROUP → Effect → SINGLE. Raw FX Store Preset value (0 vs 16) is unverified; not changed.
+- Change 3 (queued, not built): the 4-rate stacked Single row with the Modifier #8 counter. Starts after r1c1→r1c2 and FX4
+  routing pass on the rig. Modifier scope is per mapping (NI manual).
+
+**Parameter suggestions from the user, checked against NI Effect Reference excerpts (2026-12-31):**
+- Turntable FX: the manual says the **ON** button behaves like **BRK**, and the knob like **B.SPD**. So Unit On (held) already
+  brakes. A separate Button 1 = BRK is not needed. RCK and REW are buttons, not knobs, so the user's "Knob 2 = RCK" and
+  "Knob 3 = REW" are wrong.
+- Iceverb: manual knobs = ICING, COLOR, SIZE; button = FRZ. The user's "PRE" does not appear in the excerpt.
+- Beatmasher 2: manual knobs GATE, ROT, LEN; buttons WRP, REV. The user's order matches that list, but left-to-right numbering is unverified.
+- Gater: manual knobs NOISE, SHAPE, RATE; buttons STT, MTE. The user's order is unverified.
+- Single pad values therefore stay at placeholders until the names are confirmed on the rig.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).

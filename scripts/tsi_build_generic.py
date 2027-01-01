@@ -5,6 +5,8 @@ CURRENT ROW TABLE (2026-12-31): Launchpad Mini, legacy X-Y grid confirmed by the
 (Key = 16*row + col, origin top-left, channel 1). Layout = Single+Group: FX3 Single on row 1,
 FX4 Group slots on rows 2-4 (column 1), deck routing on rows 2-3 (columns 5-8). Effect pads are Hold.
 Rows built from the user's layout answers. Untested: only the rig verifies.
+Revision 2 (2026-12-31): FX4 Group slot pads write only their own knob (1 for slot 1, 2 for slot 2, 3 for slot 3),
+with the user's starting values. FX3 Single pads are unchanged so the r1c1->r1c2 rig test stays clean.
 
 Why this exists: scripts/tsi_write.py only edits rows inside an existing device.
 A Launchpad is a *Generic MIDI* device (DeviceType 4), so its DDCB rows
@@ -99,20 +101,24 @@ EFF_GROUP_1 = 6      # Gater         (placeholder)
 EFF_GROUP_2 = 29     # Tape Delay    (placeholder)
 EFF_GROUP_3 = 12     # Filter:92 LFO (placeholder)
 PLACEHOLDER = 0.5    # Dry/Wet and Knob 1-3 start value (placeholder, user sets on rig)
+# FX4 Group slot starting values: the user's suggestions (not verified against NI; tweak by ear on the rig).
+GROUP_PARAMS = {'drywet': 0.85, 'knob1': 0.68, 'knob2': 0.70, 'knob3': 0.65}
 
-def preset_rows(pad, unit_tgt, mode_raw, eff_cmd, eff_raw, btn_cmd, label):
+def preset_rows(pad, unit_tgt, mode_raw, eff_cmd, eff_raw, btn_cmd, label,
+                knob_cmds=('drywet', 'knob1', 'knob2', 'knob3'), params=None):
     """One Hold pad = the 'exact sound' recipe, top-down, FX Store Preset last.
 
     Single pads (btn_cmd None): Unit On as HOLD.  Group pads: Button N as HOLD.
+    knob_cmds: which parameters this pad writes. Group slot pads write only their own knob
+    (rev 2, user request), so holding several slots does not overwrite another slot's knob.
+    params: optional {cmd_key: float} overrides; default is PLACEHOLDER.
     """
-    rows = [
-        (pad, CMD['mode'], DIRECT, unit_tgt, mode_raw, f'{label} mode'),
-        (pad, eff_cmd, DIRECT, unit_tgt, eff_raw, f'{label} effect index {eff_raw}'),
-        (pad, CMD['drywet'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} dry/wet {PLACEHOLDER}'),
-        (pad, CMD['knob1'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} knob1 {PLACEHOLDER}'),
-        (pad, CMD['knob2'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} knob2 {PLACEHOLDER}'),
-        (pad, CMD['knob3'], DIRECT, unit_tgt, PLACEHOLDER, f'{label} knob3 {PLACEHOLDER}'),
-    ]
+    params = params or {}
+    rows = [(pad, CMD['mode'], DIRECT, unit_tgt, mode_raw, f'{label} mode')]
+    rows.append((pad, eff_cmd, DIRECT, unit_tgt, eff_raw, f'{label} effect index {eff_raw}'))
+    for key in knob_cmds:
+        val = params.get(key, PLACEHOLDER)
+        rows.append((pad, CMD[key], DIRECT, unit_tgt, val, f'{label} {key} {val}'))
     if btn_cmd is None:  # Single: Unit On, held
         rows.append((pad, CMD['unit_on'], HOLD, unit_tgt, None, f'{label} unit on (hold)'))
     else:                # Group: Button N, held
@@ -128,9 +134,12 @@ ROWS += preset_rows(note_at(1, 2), TGT_FX3, 1, CMD['eff1'], EFF_ICEVERB, None, '
 ROWS += preset_rows(note_at(1, 3), TGT_FX3, 1, CMD['eff1'], EFF_BEATMASHER, None, 'r1c3 FX3 SINGLE Beatmasher 2')
 ROWS += preset_rows(note_at(1, 4), TGT_FX3, 1, CMD['eff1'], EFF_GATER, None, 'r1c4 FX3 SINGLE Gater')
 # Rows 2-4, column 1: FX4 Group slots 1-3 (stackable), each a held Button 1-3.
-ROWS += preset_rows(note_at(2, 1), TGT_FX4, 0, CMD['eff1'], EFF_GROUP_1, CMD['btn1'], 'r2c1 FX4 GROUP slot1 (placeholder)')
-ROWS += preset_rows(note_at(3, 1), TGT_FX4, 0, CMD['eff2'], EFF_GROUP_2, CMD['btn2'], 'r3c1 FX4 GROUP slot2 (placeholder)')
-ROWS += preset_rows(note_at(4, 1), TGT_FX4, 0, CMD['eff3'], EFF_GROUP_3, CMD['btn3'], 'r4c1 FX4 GROUP slot3 (placeholder)')
+ROWS += preset_rows(note_at(2, 1), TGT_FX4, 0, CMD['eff1'], EFF_GROUP_1, CMD['btn1'], 'r2c1 FX4 GROUP slot1 (placeholder)',
+                    knob_cmds=('drywet', 'knob1'), params=GROUP_PARAMS)
+ROWS += preset_rows(note_at(3, 1), TGT_FX4, 0, CMD['eff2'], EFF_GROUP_2, CMD['btn2'], 'r3c1 FX4 GROUP slot2 (placeholder)',
+                    knob_cmds=('drywet', 'knob2'), params=GROUP_PARAMS)
+ROWS += preset_rows(note_at(4, 1), TGT_FX4, 0, CMD['eff3'], EFF_GROUP_3, CMD['btn3'], 'r4c1 FX4 GROUP slot3 (placeholder)',
+                    knob_cmds=('drywet', 'knob3'), params=GROUP_PARAMS)
 # Row 2, columns 5-8: FX3 routing to decks A, C, B, D (toggle).
 for col, deck, lab in [(5, DECK_A, 'A'), (6, DECK_C, 'C'), (7, DECK_B, 'B'), (8, DECK_D, 'D')]:
     ROWS.append((note_at(2, col), CMD['fx3_on'], TOGGLE, deck, None, f'r2c{col} FX3 routing to deck {lab}'))
