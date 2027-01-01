@@ -484,6 +484,18 @@ The FX Unit Target question stays open until the rig check.
 - Checks run: LED note names all present in the device's DDCO output list (4,112 names). CMAD header and conditions re-parsed; condition ids 2555 = Modifier #8, 362 = Effect 1 Selector, 2301 = FX Unit Mode.
 - Modifier #8 is in use only by the stacking pads. The DDJ-T1 device has its own modifiers (per mapping).
 
+**REVISION 4 (2026-12-31): `mappings/current/launchpad_legacy_xy_4x4_singleGroup_v4_EXPERIMENTAL.tsi`, 129 rows (110 In, 19 Out). Untested.**
+- Change A (done, user request): Group slot LED rows (r2c1–r4c1, rows 115–117) use Controller Range 1..1 (min and max).
+  Evidence against the reason given: JWiLL TL's Button 2 rows use 0..1, so the pattern is not settled. UNVERIFIED.
+- Change B (done, user request): 8 routing LED rows. r2c5–r2c8 = FX Unit 3 On (338) with the pad's deck target (A 0, C 2, B 1, D 3).
+  r3c5–r3c8 = FX Unit 4 On (339), same targets. All at Controller Range 1..1, dim 28, bright 60, no conditions.
+- Not changed: cond targets. The committed v3 file already has cond1 target 2 (FX3) on r1c1–r1c4 and r4c5–r4c8, and 3 (FX4)
+  on r2c1–r4c1. The user's report of 0 does not match the file. JWiLL (condition target 2/3 on 2301) and the stock DDJ-T1
+  (0/1 for FX1/FX2) both use the unit index, so the file matches the real-file convention.
+- Not changed: LedBlend. The committed file has LedBlend 1 on every Out row, not 0 as reported. Needs a rig check of what Traktor shows.
+- Row numbering: the user's "rows 114–116" = file rows 115–117 (the file counts from 1).
+- Open: whether Traktor shows cond target and Blend values the same way the file stores them. Ask for a screenshot of one LED row.
+
 **New evidence (2026-12-31, third pass):**
 
 - **JWiLL zip** (`reference/JWLPF_2_2_{CL,CR,TL,TR}.tsi`, `reference/INSTALL.txt`, copied from `main` commit `cb45d5e`).

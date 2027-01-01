@@ -5,6 +5,7 @@ CURRENT ROW TABLE (2026-12-31): Launchpad Mini, legacy X-Y grid confirmed by the
 (Key = 16*row + col, origin top-left, channel 1). Layout = Single+Group: FX3 Single on row 1,
 FX4 Group slots on rows 2-4 (column 1), deck routing on rows 2-3 (columns 5-8). Effect pads are Hold.
 Rows built from the user's layout answers. Untested: only the rig verifies.
+Revision 4 (2026-12-31): LED Button rows and routing LED rows use Controller Range 1..1; routing LEDs added.
 Revision 3 (2026-12-31): adds M8 stacking on r4c5-r4c8 (Beatmasher 2, 4 rates) and LED Out rows.
 Revision 2 (2026-12-31): FX4 Group slot pads write only their own knob (1 for slot 1, 2 for slot 2, 3 for slot 3),
 with the user's starting values. FX3 Single pads are unchanged so the r1c1->r1c2 rig test stays clean.
@@ -166,6 +167,8 @@ LED_DIM = palette(1, 0)      # 28: dim green, resting
 LED_BRIGHT = palette(3, 0)   # 60: bright green, active
 LED_RANGE = dict(min_type=1, min_range=0, max_type=1, max_range=1,
                  min_midi=LED_DIM, max_midi=LED_BRIGHT)  # ctrl-range reading is UNVERIFIED
+LED_RANGE_BTN = dict(min_type=1, min_range=1, max_type=1, max_range=1,
+                     min_midi=LED_DIM, max_midi=LED_BRIGHT)  # rev 4: Controller Range 1..1 (user request)
 
 M8_0 = (2555, 0, 0)      # Cond: Modifier #8 == 0  (id, target, value)
 M8_1 = (2555, 0, 1)      # Cond: Modifier #8 == 1
@@ -209,11 +212,19 @@ for c, eff in zip([1, 2, 3, 4], [EFF_TURNTABLE, EFF_ICEVERB, EFF_BEATMASHER, EFF
                       conds=((362, TGT_FX3, eff), (2301, TGT_FX3, 1)))))
 for row, btn, lab in [(2, CMD['btn1'], 'slot1'), (3, CMD['btn2'], 'slot2'), (4, CMD['btn3'], 'slot3')]:
     ROWS.append((note_at(row, 1), btn, OUTPUT, TGT_FX4, None, f'LED r{row}c1 FX4 Group {lab}',
-                 dict(out=True, controller=LED_CTRL, led=LED_RANGE, conds=((2301, TGT_FX4, 0),))))
+                 dict(out=True, controller=LED_CTRL, led=LED_RANGE_BTN, conds=((2301, TGT_FX4, 0),))))
 for pad in STACK_PAD_NOTES:
     ROWS.append((pad, CMD['unit_on'], OUTPUT, TGT_FX3, None, f'LED stack pad {pad} FX3 Beatmasher (Single)',
                  dict(out=True, controller=LED_CTRL, led=LED_RANGE,
                       conds=((362, TGT_FX3, EFF_BEATMASHER), (2301, TGT_FX3, 1)))))
+
+# Rev 4 (user request): LED Out rows for the 8 deck-routing pads. Control = FX Unit 3/4 On with the same
+# deck target as the pad (FX On targets are deck routing, per stock/JWiLL rows), so the LED shows that routing.
+for row, cmd, lab in [(2, CMD['fx3_on'], 'FX3'), (3, CMD['fx4_on'], 'FX4')]:
+    for col, deck, dlab in [(5, DECK_A, 'A'), (6, DECK_C, 'C'), (7, DECK_B, 'B'), (8, DECK_D, 'D')]:
+        ROWS.append((note_at(row, col), cmd, OUTPUT, deck, None,
+                     f'LED r{row}c{col} {lab} On routing to deck {dlab}',
+                     dict(out=True, controller=LED_CTRL, led=LED_RANGE_BTN)))
 
 # Self-check: no note is used twice, and every note lies on the legacy grid.
 _notes = [r[0] for r in ROWS]
